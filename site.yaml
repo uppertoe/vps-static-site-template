@@ -38,7 +38,8 @@ sections:
     reason: Internal procedures and contact numbers that only department staff need.
 
 # The content editor at /admin, which lets people edit pages in the browser
-# without a GitHub account. Editors need the site's Editor role.
+# without a GitHub account. Editors need the site's role in the gateway's CMS
+# app; on a site with protected sections, they also need the site's User role.
 cms: true
 
 # Set to true if any page could identify a patient, even without a name: a

@@ -578,11 +578,13 @@ def caddy_block(site: dict) -> str:
     slug, title = site["slug"], site["title"]
     root = f"/srv/www/{slug}"
     paths = protected_paths(site)
-    gated = site["access"] == "protected" or bool(paths) or site["cms"]
-    # Every app needs a guard for its User role. On a site that is public in
-    # full, the content editor is the only guarded path, so it takes the User
-    # role and the site declares no Editor role.
-    editor_role = "editor" if (site["access"] == "protected" or paths) else "user"
+    gated = site["access"] == "protected" or bool(paths)
+    # The content editor's files include config.yml, which names every
+    # section, protected ones too. On a site with protected sections the
+    # editor therefore takes the same guard as those sections; on a site that
+    # is public in full it is open, because the cms-auth broker decides who
+    # may read or save through it.
+    guarded = list(paths) + (["admin"] if site["cms"] and paths else [])
     lines = [
         f"# {title} ({site['repo']}, publish_dir \"{slug}\"), built by the orchestrator.",
         "# Written by scripts/site.py snippet in that repo from its site.yaml; change",
@@ -595,52 +597,39 @@ def caddy_block(site: dict) -> str:
         for s in site.get("sections", []):
             if s["access"] == "protected":
                 lines.append(f"#   /{s['path']}/: {s['reason']}")
+        if site["cms"]:
+            lines.append("#   /admin/: the content editor, whose settings name the protected sections")
     else:
         lines.append("# The whole site is public.")
     if site["cms"]:
-        role = "Editor" if (site["access"] == "protected" or paths) else "User"
-        lines.append(f"# /admin is the content editor, for holders of the site's {role} role.")
+        lines.append("# Saving through the content editor at /admin needs the site's role in the")
+        lines.append("# CMS app, which the cms-auth broker checks.")
     lines.append("# (Keep comments free of curly braces -- the render step counts braces.)")
     if gated:
         lines.append(f"# scaffold-app: {slug}")
         lines.append(f'# scaffold-app-label: "{title}"')
-        if site["cms"] and editor_role == "editor":
-            lines.append('# scaffold-roles: editor "Editor"')
     else:
-        lines.append(f"# scaffold-lint: public -- {title} is public in full, with no content editor")
+        why = "with the content editor's saves checked by the cms-auth broker" if site["cms"] else "with no content editor"
+        lines.append(f"# scaffold-lint: public -- {title} is public in full, {why}")
     lines.append(f"{site['host']}.{{$DOMAIN}} {{")
     lines.append(f"\timport error_pages {root}")
     lines.append(f"\troot * {root}")
     if not gated:
         lines += ["\tfile_server", "}"]
         return "\n".join(lines) + "\n"
-    if site["cms"]:
-        lines += [
-            "",
-            "\t# The content editor. Saving a change also needs this site's role in",
-            "\t# the CMS app, which the cms-auth broker checks.",
-            "\t@editor path /admin /admin/*",
-            "\thandle @editor {",
-            f'\t\timport role_gate "{slug}" "{editor_role}"',
-            "\t\tfile_server",
-            "\t}",
-        ]
     if site["access"] == "protected":
         lines += ["", "\thandle {", f'\t\timport role_gate "{slug}" "user"', "\t\tfile_server", "\t}"]
     else:
-        if paths:
-            matcher = " ".join(f"/{p} /{p}/*" for p in paths)
-            lines += [
-                "",
-                f"\t@protected path {matcher}",
-                "\thandle @protected {",
-                f'\t\timport role_gate "{slug}" "user"',
-                "\t\tfile_server",
-                "\t}",
-            ]
-            reason = "public apart from its protected sections, which the build keeps out of public pages"
-        else:
-            reason = "the site is public; only the content editor needs sign-in"
+        matcher = " ".join(f"/{p} /{p}/*" for p in guarded)
+        lines += [
+            "",
+            f"\t@protected path {matcher}",
+            "\thandle @protected {",
+            f'\t\timport role_gate "{slug}" "user"',
+            "\t\tfile_server",
+            "\t}",
+        ]
+        reason = "public apart from its protected sections, which the build keeps out of public pages"
         lines += ["", "\thandle {", f"\t\t# scaffold-lint: open-path -- /*: {reason}", "\t\tfile_server", "\t}"]
     lines.append("}")
     return "\n".join(lines) + "\n"
@@ -712,9 +701,9 @@ def cmd_snippet() -> int:
     if site["access"] == "protected" or protected_paths(site):
         out.append(f"   - give the {site['title']} app's User role to the people who read the protected pages;")
     if site["cms"]:
-        role = "Editor" if (site["access"] == "protected" or protected_paths(site)) else "User"
-        out.append(f"   - give each editor the {site['title']} app's {role} role, and the role")
-        out.append(f"     '{site['title']} editor' in the CMS app.")
+        out.append(f"   - give each editor the role '{site['title']} editor' in the CMS app.")
+        if site["access"] == "protected" or protected_paths(site):
+            out.append(f"     Editors also need the {site['title']} app's User role to open /admin.")
     print("\n".join(out))
     return 0
 

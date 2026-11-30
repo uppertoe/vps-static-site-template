@@ -36,8 +36,9 @@ site to the server. The site is live once both halves are done.
    event is sent.
 7. On the gateway's admin pages, give the site's User role to the people who
    read the protected pages. If the site uses the content editor, give each
-   editor the site's Editor role (or its User role, on a site that is public
-   in full) and the site's role in the CMS app.
+   editor the site's role in the CMS app. On a site with protected sections,
+   editors also need the site's User role, because `/admin` takes the same
+   guard as the protected sections.
 
 The orchestrator builds the site when it starts and on every push to the
 site's branch. Its status page, `https://hooks.<domain>/status`, shows each

@@ -125,6 +125,11 @@ tags field. The block at the top of that file is generated; never edit it.
 
 When `cms: false`, `static/admin/` must not exist.
 
+On a site with protected sections, the server guards `/admin` like those
+sections, because `config.yml` names every section. On a site that is public
+in full, `/admin` is open; the cms-auth broker refuses anyone without the
+site's role in the CMS app.
+
 ## Before you finish
 
 Run `make check` and fix whatever it reports. If you changed `site.yaml`,
