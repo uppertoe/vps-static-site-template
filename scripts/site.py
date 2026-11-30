@@ -92,7 +92,7 @@ def check_site(site: dict) -> list[str]:
     if host and not NAME_RE.match(host):
         p.append("site.yaml: 'host' must be one lower-case label, such as 'regional'")
     if domain and not DOMAIN_RE.match(domain):
-        p.append("site.yaml: 'domain' must be the server's domain, such as 'rch-anaesthesia.org'")
+        p.append("site.yaml: 'domain' must be the server's domain, such as 'example.org'")
     if title and (len(title) > 80 or any(c in title for c in '"\n\\{}')):
         p.append("site.yaml: 'title' must be one line of at most 80 characters, without quotes, braces or backslashes")
     if repo and not REPO_RE.match(repo):

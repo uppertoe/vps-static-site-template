@@ -4,7 +4,7 @@
 # search index, the sitemap, the feeds, the site-wide page lists and the
 # navigation that public pages show, and asks search engines not to index
 # it. The server's Caddy rules decide who may read it.
-baseURL = "https://example.rch-anaesthesia.org/"
+baseURL = "https://example.example.org/"
 title = "Example site"
 cascade = [
   { target = { path = "{/staff,/staff/**}" }, build = { list = "local" }, sitemap = { disable = true }, params = { excludeSearch = true, noindex = true } },

@@ -12,7 +12,7 @@
 #
 # For CI and scripted use, every answer can be given as a flag:
 #   scripts/init.sh --slug rota-guide --host rota --title "Rota guide" \
-#     --domain rch-anaesthesia.org --owner anaes-data-lab --repo rota-guide \
+#     --domain example.org --owner example-org --repo rota-guide \
 #     --codeowner jsmith --access public --cms yes --yes
 set -euo pipefail
 
@@ -58,12 +58,17 @@ ask() { # ask VAR "question" "default"
   printf -v "$var" '%s' "${ans:-$def}"
 }
 
-ask repo "GitHub repository name" ""
-ask owner "GitHub owner (normally the anaes-data-lab organisation)" "anaes-data-lab"
+# The repository's own address, when it was cloned from GitHub.
+origin_owner="" origin_repo=""
+if url="$(git remote get-url origin 2>/dev/null)" && [[ "$url" =~ github\.com[:/]([A-Za-z0-9-]+)/([A-Za-z0-9._-]+)$ ]]; then
+  origin_owner="${BASH_REMATCH[1]}"; origin_repo="${BASH_REMATCH[2]%.git}"
+fi
+ask repo "GitHub repository name" "$origin_repo"
+ask owner "GitHub owner (the organisation that holds the server's sites)" "$origin_owner"
 ask slug "The server's name for the site (lower case, digits, hyphens)" "$(lc "$repo")"
 ask title "The site's name as readers see it" ""
 ask host "The address the site is served at, before the domain" "$slug"
-ask domain "The server's domain" "rch-anaesthesia.org"
+ask domain "The server's domain, such as example.org" ""
 # CODEOWNERS accepts a person or a team, never an organisation, so a
 # repository under an organisation names the person who approves changes to
 # the site's access and its CI.
@@ -80,7 +85,7 @@ ask cms "Do you want the in-browser content editor at /admin? yes or no" "yes"
 fail() { echo "init.sh: $*" >&2; exit 1; }
 [[ "$slug" =~ ^[a-z][a-z0-9-]{0,40}$ ]] || fail "the site's name must be lower-case letters, digits and hyphens, starting with a letter"
 [[ "$host" =~ ^[a-z][a-z0-9-]{0,40}$ ]] || fail "the address must be one lower-case label, such as 'regional'"
-[[ "$domain" =~ ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$ ]] || fail "the domain must look like rch-anaesthesia.org"
+[[ "$domain" =~ ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$ ]] || fail "the server's domain is required, and must look like example.org"
 [[ -n "$title" && ${#title} -le 80 && "$title" != *[\"\\{}]* ]] || fail "the title is required: one line of at most 80 characters, without quotes, braces or backslashes"
 [[ "$owner" =~ ^[A-Za-z0-9-]+$ && "$repo" =~ ^[A-Za-z0-9._-]+$ ]] || fail "the GitHub owner and repository are required"
 [[ "$codeowner" =~ ^[A-Za-z0-9-]+$ ]] || fail "the GitHub username of the person who approves changes is required (--codeowner)"

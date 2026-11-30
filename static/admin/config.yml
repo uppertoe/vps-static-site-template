@@ -9,13 +9,13 @@
 # CMS app on the gateway.
 backend:
   name: github
-  repo: anaes-data-lab/example-site
+  repo: example-org/example-site
   branch: main
-  base_url: https://cms-auth.rch-anaesthesia.org
-  api_root: https://cms-auth.rch-anaesthesia.org/api
+  base_url: https://cms-auth.example.org
+  api_root: https://cms-auth.example.org/api
   auth_methods: [oauth]
-site_url: https://example.rch-anaesthesia.org
-display_url: https://example.rch-anaesthesia.org
+site_url: https://example.example.org
+display_url: https://example.example.org
 # <<< end of generated block
 
 publish_mode: simple

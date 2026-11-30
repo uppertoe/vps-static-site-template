@@ -30,10 +30,10 @@ page to the public.
 
 You need Git, Hugo (the extended edition, at the version in
 `.hugo-version`), Python 3 with PyYAML (`python3 -m pip install pyyaml`),
-`make`, and a GitHub account in the `anaes-data-lab` organisation.
+`make`, and a GitHub account in the organisation that holds the server's sites.
 
 1. On GitHub, choose **Use this template**, then **Create a new
-   repository** in the `anaes-data-lab` organisation. A private repository
+   repository** in the organisation that holds the server's sites. A private repository
    suits most sites.
 2. Clone the repository and run `scripts/init.sh` from its root. The script
    asks for the site's name, address and owner, removes the content editor

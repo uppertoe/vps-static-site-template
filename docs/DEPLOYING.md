@@ -5,8 +5,8 @@ site to the server. The site is live once both halves are done.
 
 ## The author
 
-1. Create the repository from this template in the `anaes-data-lab`
-   organisation, so that the server's shared token can read it, and run
+1. Create the repository from this template in the organisation that
+   holds the server's sites, so that the server's shared token can read it, and run
    `scripts/init.sh` as the README describes.
 2. Decide each section's access with your assistant, following AGENTS.md,
    and write the pages.
