@@ -7,19 +7,26 @@ orchestrator builds the site on every push, and Caddy serves it.
 
 The template is meant to be safe to build on with an AI assistant.
 `AGENTS.md` sets out the rules in the form an assistant follows, including
-the questions it asks before deciding whether a section is public or
-protected, and `make check` fails on anything that would show a protected
-page to the public.
+the questions it asks before deciding whether a section is public, protected
+or open to break-glass cards, and `make check` fails on anything that would
+show a page to readers wider than its own.
 
 ## What the template gives you
 
 - **Access declared in one file.** `site.yaml` says whether the site is
-  public, protected, or public with protected sections, and why. The server
+  public or protected, which sections need sign-in, and why. The server
   owner turns it into the server's rules with `make snippet`.
+- **Emergency sections for break-glass cards.** A section marked
+  `emergency` can be read by staff with the site's User role and by anyone
+  who scans a break-glass card made for the site's Emergency access role.
+  Such a card opens the emergency sections and nothing else on the site.
 - **Protected sections that stay protected.** On a public site, the build
-  keeps protected pages out of the search index, the sitemap, the feeds and
-  the navigation, and `make check` fails if a public file shows the address,
-  title or text of a protected page.
+  keeps protected and emergency pages out of the search index, the sitemap,
+  the feeds and the navigation, and `make check` fails if a public file
+  shows the address, title or text of such a page. On a site with emergency
+  sections, `make check` also fails if a file that a card can open shows a
+  protected page, or if an emergency page loads a file that a card cannot
+  open.
 - **A content editor** at `/admin` (Decap CMS) that saves changes to GitHub
   in the editor's name, so editors need no GitHub account. The server's
   sign-in gateway decides who may edit, site by site.
@@ -58,7 +65,7 @@ You need Git, Hugo (the extended edition, at the version in
 
 | Path | Contents |
 |---|---|
-| `site.yaml` | The site's address, its access and the reason for each section. |
+| `site.yaml` | The site's address, its access, the reason for each section and the pages a break-glass card can open. |
 | `content/` | The pages, one folder per section. |
 | `hugo.toml` | The navigation bar, search and the theme's options. |
 | `static/admin/` | The content editor and its collections. |
