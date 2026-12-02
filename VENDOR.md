@@ -36,11 +36,10 @@ template's weekly self-test fails when the two differ.
   `themes/hextra/` with its `assets`, `data`, `i18n`, `layouts`, `static`,
   `hugo.toml`, `theme.toml`, `go.mod` and `LICENSE`, then compare each file
   under `layouts/` with the theme's new copy of it. Then run
-  `testdata/run-cases.sh`. The case `ok-protected-with-emergency` fails if
-  the new theme loads a file at the site root that `SHARED_FILES` in
-  `scripts/site.py` does not list, because a break-glass card could not
-  open that file. If the case fails, add the file's address there and send
-  the server owner the new site block from `make snippet`.
+  `testdata/run-cases.sh`. If `ok-protected-with-emergency` fails, the new
+  theme loads a root file missing from `SHARED_FILES` in `scripts/site.py`;
+  add its exact address there and send the server owner the new site block
+  from `make snippet`.
 - **FlexSearch or Decap:** download the package from the npm registry,
   check its integrity hash against the registry's, copy the file named
   above, and record the new version and SHA-256 here. For Decap, copy

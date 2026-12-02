@@ -16,17 +16,13 @@ show a page to readers wider than its own.
 - **Access declared in one file.** `site.yaml` says whether the site is
   public or protected, which sections need sign-in, and why. The server
   owner turns it into the server's rules with `make snippet`.
-- **Emergency sections for break-glass cards.** A section marked
-  `emergency` can be read by staff with the site's User role and by anyone
-  who scans a break-glass card made for the site's Emergency access role.
-  Such a card opens the emergency sections and nothing else on the site.
+- **Emergency sections for break-glass cards.** Staff with the site's User
+  role and anyone with an Emergency access card can read an `emergency`
+  section. The card opens nothing else on the site.
 - **Protected sections that stay protected.** On a public site, the build
   keeps protected and emergency pages out of the search index, the sitemap,
-  the feeds and the navigation, and `make check` fails if a public file
-  shows the address, title or text of such a page. On a site with emergency
-  sections, `make check` also fails if a file that a card can open shows a
-  protected page, or if an emergency page loads a file that a card cannot
-  open.
+  the feeds and the navigation. `make check` fails if any page is shown to
+  readers wider than its own.
 - **A content editor** at `/admin` (Decap CMS) that saves changes to GitHub
   in the editor's name, so editors need no GitHub account. The server's
   sign-in gateway decides who may edit, site by site.

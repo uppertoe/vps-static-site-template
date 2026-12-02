@@ -66,10 +66,9 @@ The build resizes the image and converts it to WebP. The text in the square
 brackets describes the image for people who cannot see it; write it as a
 sentence. Never include a photograph of a patient.
 
-An image kept in another section's folder can be opened only by that
-section's readers. If an emergency page shows an image from a protected
-section, a person reading the page with a break-glass card sees a broken
-image, and `make check` fails.
+Keep every image in its page's folder. An image from another section
+reaches only that section's readers, and `make check` fails if a page shows
+an image that some of its readers cannot open.
 
 ## Links
 
@@ -77,9 +76,8 @@ image, and `make check` fails.
 - A public page may link to the landing page of a protected or emergency
   section (such as `/staff/`) but never to a page inside it.
 - An emergency page may link to a protected section's landing page, but
-  never to a page inside it. A person who opens the page with a break-glass
-  card is asked to sign in at any protected page, so keep the links on an
-  emergency page to pages that a card can open.
+  never to a page inside it. A person with a card is asked to sign in at
+  any protected page.
 - Files for download, such as a PDF, go in the page's folder and are linked
   by file name in the same way as images.
 

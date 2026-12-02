@@ -19,25 +19,20 @@ Each section has one of three kinds of access:
 
 - **Public:** anyone can read the section.
 - **Protected:** only the site's User role can read the section. The gateway
-  gives that role to people, and can also give it to the visitors on a
-  hospital network.
+  gives that role to people, and can also give it to a hospital network.
 - **Emergency:** the site's User role can read the section, and so can
-  anyone who scans a break-glass card made for the site's Emergency access
-  role. Such a card opens the emergency sections and nothing else on the
-  site. Staff and hospital networks with the User role read emergency
-  sections as they read protected ones.
+  anyone with an Emergency access card. Such a card opens the emergency
+  sections and nothing else.
 
-The site as a whole is public or protected, and the site has one of these
-shapes:
+The site as a whole is public or protected, and has one of these shapes:
 
 - **Protected in full** (`access: protected`): every page needs sign-in with
   the site's User role. Search covers every page.
 - **Protected with emergency sections** (`access: protected`, some sections
-  emergency): a card opens the emergency sections, and every other page
-  needs the User role. The build keeps the protected sections out of the
-  navigation that emergency pages show. Search still covers every page, but
-  the search index needs the User role, so search finds nothing for a person
-  who reads an emergency page with a card.
+  emergency): every page apart from the emergency sections needs the User
+  role. The build keeps protected sections out of the navigation on
+  emergency pages. Search covers every page but needs the User role, so it
+  finds nothing for a person using a card.
 - **Public in full** (`access: public`, every section public): anyone can
   read every page.
 - **Public with sections that need sign-in** (`access: public`, some
@@ -45,11 +40,10 @@ shapes:
   out of the search index, the sitemap, the feeds and the navigation that
   public pages show. Search on this shape covers the public pages only.
 
-A protected site cannot have public sections, and the site as a whole
-cannot have emergency access. A section's access is always a whole folder
-directly under `content/`, and every page and folder inside the section
-follows it. A page cannot have different access from its section; move it
-into a section with the access it needs.
+A protected site cannot have public sections, and the whole site cannot be
+emergency. Access belongs to a whole folder directly under `content/`, and
+every page and folder inside it follows the section. To give a page other
+access, move it into a section with that access.
 
 ### Deciding a section's access
 
@@ -85,24 +79,21 @@ Then decide:
   later is easy; taking back a page that has been public is not.
 
 Ask about emergency access only when the author raises break-glass cards,
-or says that someone without an account with the site must be able to read
-a section in an emergency. Then ask these questions one at a time:
+or says that someone without an account must read a section in an
+emergency. Then ask these questions one at a time:
 
 1. Who will open the section with a card? For example, a locum anaesthetist
    at night, or a nurse from another ward during a code.
-2. Where will the cards be kept? A card can be lost or photographed, so
+2. Where will the cards be kept? A card can be lost or photographed, and
    whoever finds one can read every emergency section.
-3. Does the section hold anything that should not be read by anyone with
-   such a card, such as staff phone numbers, rosters or internal
-   escalation?
+3. Does the section hold anything that should be kept from anyone with a
+   card, such as staff phone numbers, rosters or internal escalation?
 
-The section is `emergency` only when a card is the way its readers will
-reach it, and the author confirms that nothing in it needs to be kept from
-anyone with a card. Otherwise the section stays `protected`, and anything
-that a card should open moves into an emergency section of its own. An
-emergency section needs a card page: add its landing page under
-`card_pages` in `site.yaml`, with a label that the gateway shows when the
-server owner makes a card.
+The section is `emergency` only when its readers will reach it with a card
+and the author confirms that nothing in it needs to be kept from them.
+Otherwise the section stays `protected`. An emergency section needs a card
+page: add its landing page under `card_pages` in `site.yaml`, with the
+label the gateway will show.
 
 Write the decision into `site.yaml` with a one-sentence reason that names
 the readers, such as "Internal procedures and contact numbers that only
@@ -114,40 +105,37 @@ change before it takes effect.
 ### Keeping each page to its own readers
 
 A page may show only what all of its readers may read. Public pages are read
-by anyone, emergency pages by staff and by anyone with a card, and protected
-pages by staff only, so the build and `make check` keep emergency and protected content
-out of public files, and protected content out of the files a card can
-open. You keep the rest out of the pages you write:
+by anyone, emergency pages by staff and anyone with a card, and protected
+pages by staff only. You keep each page to its readers:
 
 - A public page may link to the landing page of a protected or emergency
-  section, such as `/staff/`, but never to a page inside it. The landing
-  page's title is shown to everyone, so give it a neutral name such as
-  "Staff resources".
+  section, such as `/staff/`, but never to a page inside it. Give the
+  landing page a neutral title such as "Staff resources", because everyone
+  sees it.
 - An emergency page may link to a protected section's landing page, but
-  never to a page inside it. A person who follows such a link with a card is
-  asked to sign in, so `make check` warns when an emergency page's text
-  links to a protected section at all.
+  never to a page inside it. `make check` warns about the landing-page link,
+  because a person with a card is asked to sign in there.
 - Never copy text from a protected page into a public or emergency page, a
   menu or the home page, and never copy text from an emergency page into a
   public page.
 - Never put a page inside a protected or emergency section into
   `hugo.toml`'s menus.
 - Never set `build`, `sitemap`, `excludeSearch`, `noindex` or `sidebar` in
-  the front matter of a page that needs sign-in. The settings in `hugo.toml`
-  decide them.
-- On a public site, pages in protected and emergency sections carry no tags
-  or categories.
-- Keep each image or file in the same folder as the page that shows it. If
-  an emergency page shows an image from a protected section, a person
-  reading the page with a card sees a broken image, and `make check` fails.
-- On a protected site with emergency sections, a card can open the files in
-  `static/images/` and the theme's style sheets and scripts, because every
-  page needs them. Keep an image that a card should not see beside the
-  protected page that shows it.
+  the front matter of a page that needs sign-in. `hugo.toml` decides them.
+- On a public site, pages that need sign-in carry no tags or categories.
+- Write every page as a `.md` file. The checks read no other format.
+- Keep each image or file in the same folder as the page that shows it,
+  never in `static/images/`.
 
-`make check` fails, naming the file, if a file shows the address, title or
-text of a page to readers wider than the page's own, or if a page loads a
-file that some of its readers cannot open.
+`make check` fails, naming the file, if a file shows a page's address,
+title or text to readers wider than the page's own, links to such a page
+(relative links included), or loads a file that some of its readers cannot
+open.
+
+The check has a known limit. It compares runs of seven or more plain words,
+so a table, a list or a short phrase copied from one page to another is not
+detected. Put phone numbers, door codes and similar facts only on the pages
+meant to show them.
 
 ## The page and its files
 

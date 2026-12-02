@@ -159,29 +159,24 @@ branch: main
 # Who may read the site as a whole.
 #   public     anyone, apart from the sections below marked protected or
 #              emergency
-#   protected  only the site's User role, apart from the sections below
-#              marked emergency
-# The gateway gives the User role to people, and can also give it to the
-# visitors on a hospital network.
+#   protected  only the site's User role, apart from emergency sections
+# The gateway gives the User role to people and to hospital networks.
 access: $access
 
 # Every folder directly under content/ is listed here once, with its access
 # and one sentence saying who reads it and why it has that access. The home
 # page and any page directly in content/ follow the site's access above, and
 # every page and folder inside a section follows the section's access.
-#   public     anyone. A protected site has no public sections.
-#   protected  only the site's User role.
-#   emergency  the site's User role, and anyone who scans a break-glass card
-#              made for the site's Emergency access role. Such a card opens
-#              the emergency sections and nothing else on the site.
+#   public     anyone; not allowed on a protected site
+#   protected  only the site's User role
+#   emergency  the User role and Emergency access cards, which open
+#              nothing else
 # AGENTS.md lists the questions to answer before adding a section.
 sections: []
 
-# The pages that a break-glass card can open when its QR code is scanned,
-# each with the label that the gateway shows when the server owner makes a
-# card. A card page must be in an emergency section, or in a protected
-# section for a card made for the User role. A site with an emergency
-# section needs at least one card page in it. For example:
+# The pages a card's QR code can open, each with the label the gateway
+# shows. Each is in an emergency section, or in a protected section for a
+# User card; an emergency section needs one. For example:
 #   card_pages:
 #     - path: /handbook/
 #       label: Emergency handbook
