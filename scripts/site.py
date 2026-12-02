@@ -83,6 +83,7 @@ SHARED_FILES = (
     "/images/logo-dark.*",
     "/favicon.ico",
     "/favicon.svg",
+    "/favicon-dark.svg",
     "/favicon-16x16.png",
     "/favicon-32x32.png",
     "/apple-touch-icon.png",
@@ -422,17 +423,29 @@ def check_repo(site: dict) -> list[str]:
     # Pages are Markdown and shortcodes. A page in a section that the
     # cascade hides may not undo the cascade from its own front matter, and
     # on a public site it carries no terms (term pages are disabled there).
-    # The checks below read .md files only, so no page may take another of
-    # the formats Hugo reads.
+    # The checks below read .md files only, so content/ holds .md pages and
+    # the files of page bundles, and nothing that makes pages another way: no
+    # other page format, and no content adapter, which can publish a page
+    # under any section.
     for f in sorted(CONTENT.rglob("*")) if CONTENT.is_dir() else []:
-        if f.is_file() and f.suffix.lower() in PAGE_SUFFIXES and f.suffix != ".md":
-            p.append(f"{f.relative_to(ROOT)} is a page format that the checks cannot read. Write it as a .md file.")
+        if not f.is_file():
+            continue
+        rel = f.relative_to(ROOT)
+        if f.name.endswith(".gotmpl"):
+            p.append(f"{rel} is a content adapter, which the checks cannot read. Write each page as a .md file.")
+        elif f.suffix.lower() in PAGE_SUFFIXES and f.suffix != ".md":
+            p.append(f"{rel} is a page format that the checks cannot read. Write it as a .md file.")
+        elif f.suffix != ".md" and not in_bundle(f):
+            p.append(f"{rel} is not in a page's folder. Move it beside the page that shows it.")
 
     mixed = is_mixed(site)
     guarded = set(hidden_paths(site))
     for f in sorted(CONTENT.rglob("*.md")) if CONTENT.is_dir() else []:
         rel = f.relative_to(ROOT)
         meta, body = _front(f.read_text(encoding="utf-8", errors="replace"))
+        m = re.search(r"\{\{[<%]\s*(include|jupyter)\b", body)
+        if m:
+            p.append(f"{rel} uses the {m.group(1)} shortcode, which shows another file's content. Copy in only what the page's readers may see.")
         for pattern, what in (
             (r"(?i)<script\b", "a <script> element"),
             (r"(?i)<style\b", "a <style> element"),
@@ -452,6 +465,7 @@ def check_repo(site: dict) -> list[str]:
                     p.append(f"{rel} sets '{key}', which hugo.toml decides for a page that needs sign-in. Remove it.")
 
     p.extend(check_card_files(site))
+    p.extend(check_shortcodes())
 
     cms = site.get("cms")
     admin = ROOT / "static" / "admin"
@@ -475,6 +489,29 @@ def check_repo(site: dict) -> list[str]:
                 p.append(f"{rel}: loads a script or style sheet from {m.group(2)}; vendor it instead")
             if re.search(r"\b(?:resources\.GetRemote|getJSON|getCSV)\b", body) and rel.parts[0] == "layouts":
                 p.append(f"{rel}: fetches from the network at build time; vendor the file instead")
+    return p
+
+
+def in_bundle(f: Path) -> bool:
+    """Whether a file is a page bundle's resource: beside a branch's
+    _index.md, or anywhere below a leaf's index.md."""
+    if (f.parent / "_index.md").is_file():
+        return True
+    d = f.parent
+    while d != CONTENT and CONTENT in d.parents:
+        if (d / "index.md").is_file():
+            return True
+        d = d.parent
+    return False
+
+
+def check_shortcodes() -> list[str]:
+    """The site's own shortcodes may not show another page or file."""
+    p: list[str] = []
+    for d in ("_shortcodes", "shortcodes"):
+        for f in sorted((ROOT / "layouts" / d).rglob("*")) if (ROOT / "layouts" / d).is_dir() else []:
+            if f.is_file() and re.search(r"GetPage|RenderShortcodes|readFile|ReadFile", f.read_text(encoding="utf-8", errors="replace")):
+                p.append(f"{f.relative_to(ROOT)} shows another page or file. Remove the shortcode.")
     return p
 
 
@@ -748,14 +785,15 @@ def resolve(site: dict, rel: str, url: str | None) -> str | None:
     for another site, a fragment or a scheme such as mailto."""
     if not url:
         return None
-    parts = urllib.parse.urlsplit(html.unescape(url).strip())
+    # Browsers read a backslash as a slash, and decode %xx in a path.
+    parts = urllib.parse.urlsplit(html.unescape(url).strip().replace("\\", "/"))
     if parts.scheme or parts.netloc:
         if parts.scheme not in ("http", "https", "") or parts.netloc.lower() != f"{site['host']}.{site['domain']}":
             return None
     elif not parts.path:
         return None
     base = "/" + (rel[: -len("index.html")] if rel.endswith("index.html") else rel)
-    return urllib.parse.urljoin(base, parts.path or "/")
+    return urllib.parse.unquote(urllib.parse.urljoin(base, parts.path or "/"))
 
 
 def path_rank(site: dict, path: str) -> int | None:
