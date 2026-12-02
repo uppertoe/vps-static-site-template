@@ -33,10 +33,11 @@ shapes:
 - **Protected in full** (`access: protected`): every page needs sign-in with
   the site's User role. Search covers every page.
 - **Protected with emergency sections** (`access: protected`, some sections
-  emergency): a card reads the emergency sections, and every other page
+  emergency): a card opens the emergency sections, and every other page
   needs the User role. The build keeps the protected sections out of the
   navigation that emergency pages show. Search still covers every page, but
-  the search index needs the User role, so a card's search finds nothing.
+  the search index needs the User role, so search finds nothing for a person
+  who reads an emergency page with a card.
 - **Public in full** (`access: public`, every section public): anyone can
   read every page.
 - **Public with sections that need sign-in** (`access: public`, some
@@ -91,13 +92,13 @@ a section in an emergency. Then ask these questions one at a time:
    at night, or a nurse from another ward during a code.
 2. Where will the cards be kept? A card can be lost or photographed, so
    whoever finds one can read every emergency section.
-3. Does the section hold anything that should not be read by whoever holds
+3. Does the section hold anything that should not be read by anyone with
    such a card, such as staff phone numbers, rosters or internal
    escalation?
 
 The section is `emergency` only when a card is the way its readers will
 reach it, and the author confirms that nothing in it needs to be kept from
-whoever holds a card. Otherwise the section stays `protected`, and anything
+anyone with a card. Otherwise the section stays `protected`, and anything
 that a card should open moves into an emergency section of its own. An
 emergency section needs a card page: add its landing page under
 `card_pages` in `site.yaml`, with a label that the gateway shows when the
@@ -113,8 +114,8 @@ change before it takes effect.
 ### Keeping each page to its own readers
 
 A page may show only what all of its readers may read. Public pages are read
-by anyone, emergency pages by staff and cards, and protected pages by staff
-only, so the build and `make check` keep emergency and protected content
+by anyone, emergency pages by staff and by anyone with a card, and protected
+pages by staff only, so the build and `make check` keep emergency and protected content
 out of public files, and protected content out of the files a card can
 open. You keep the rest out of the pages you write:
 
@@ -136,9 +137,9 @@ open. You keep the rest out of the pages you write:
   decide them.
 - On a public site, pages in protected and emergency sections carry no tags
   or categories.
-- Keep each image or file in the same folder as the page that shows it. An
-  emergency page that shows an image from a protected section shows a
-  broken image to a card, and `make check` fails.
+- Keep each image or file in the same folder as the page that shows it. If
+  an emergency page shows an image from a protected section, a person
+  reading the page with a card sees a broken image, and `make check` fails.
 - On a protected site with emergency sections, a card can open the files in
   `static/images/` and the theme's style sheets and scripts, because every
   page needs them. Keep an image that a card should not see beside the
