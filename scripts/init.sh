@@ -79,7 +79,7 @@ fi
 codeowner_default=""
 [[ "$owner_type" == "User" ]] && codeowner_default="$owner"
 ask codeowner "GitHub username of the person who approves changes to site.yaml and CI" "$codeowner_default"
-ask access "Who may read the site: public (sections can still be protected) or protected (sign-in for every page)" "protected"
+ask access "Who may read the site: public (sections can still be protected or emergency) or protected (sign-in for every page apart from emergency sections)" "protected"
 ask cms "Do you want the in-browser content editor at /admin? yes or no" "yes"
 
 fail() { echo "init.sh: $*" >&2; exit 1; }
@@ -157,15 +157,29 @@ repo: $owner/$repo
 branch: main
 
 # Who may read the site as a whole.
-#   public     anyone, apart from the sections below marked protected
-#   protected  only people signed in with the site's User role
+#   public     anyone, apart from the sections below marked protected or
+#              emergency
+#   protected  only the site's User role, apart from emergency sections
+# The gateway gives the User role to people and to hospital networks.
 access: $access
 
 # Every folder directly under content/ is listed here once, with its access
 # and one sentence saying who reads it and why it has that access. The home
-# page and any page directly in content/ follow the site's access above.
+# page and any page directly in content/ follow the site's access above, and
+# every page and folder inside a section follows the section's access.
+#   public     anyone; not allowed on a protected site
+#   protected  only the site's User role
+#   emergency  the User role and Emergency access cards, which open
+#              nothing else
 # AGENTS.md lists the questions to answer before adding a section.
 sections: []
+
+# The pages a card's QR code can open, each with the label the gateway
+# shows. Each is in an emergency section, or in a protected section for a
+# User card; an emergency section needs one. For example:
+#   card_pages:
+#     - path: /handbook/
+#       label: Emergency handbook
 
 # The content editor at /admin, which lets people edit pages in the browser
 # without a GitHub account.

@@ -66,12 +66,18 @@ The build resizes the image and converts it to WebP. The text in the square
 brackets describes the image for people who cannot see it; write it as a
 sentence. Never include a photograph of a patient.
 
+Keep every image in its page's folder. An image from another section
+reaches only that section's readers, and `make check` fails if a page shows
+an image that some of its readers cannot open.
+
 ## Links
 
 - Link to another page by its address: `[the fasting guideline](/guidelines/fasting/)`.
-- On a public site with protected sections, a public page may link to a
-  protected section's landing page (such as `/staff/`) but never to a page
-  inside it.
+- A public page may link to the landing page of a protected or emergency
+  section (such as `/staff/`) but never to a page inside it.
+- An emergency page may link to a protected section's landing page, but
+  never to a page inside it. A person with a card is asked to sign in at
+  any protected page.
 - Files for download, such as a PDF, go in the page's folder and are linked
   by file name in the same way as images.
 
