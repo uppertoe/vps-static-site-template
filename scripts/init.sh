@@ -79,7 +79,7 @@ fi
 codeowner_default=""
 [[ "$owner_type" == "User" ]] && codeowner_default="$owner"
 ask codeowner "GitHub username of the person who approves changes to site.yaml and CI" "$codeowner_default"
-ask access "Who may read the site: public (sections can still be protected) or protected (sign-in for every page)" "protected"
+ask access "Who may read the site: public (sections can still be protected or emergency) or protected (sign-in for every page apart from emergency sections)" "protected"
 ask cms "Do you want the in-browser content editor at /admin? yes or no" "yes"
 
 fail() { echo "init.sh: $*" >&2; exit 1; }
@@ -157,15 +157,34 @@ repo: $owner/$repo
 branch: main
 
 # Who may read the site as a whole.
-#   public     anyone, apart from the sections below marked protected
-#   protected  only people signed in with the site's User role
+#   public     anyone, apart from the sections below marked protected or
+#              emergency
+#   protected  only the site's User role, apart from the sections below
+#              marked emergency
+# The gateway gives the User role to people, and can also give it to the
+# visitors on a hospital network.
 access: $access
 
 # Every folder directly under content/ is listed here once, with its access
 # and one sentence saying who reads it and why it has that access. The home
-# page and any page directly in content/ follow the site's access above.
+# page and any page directly in content/ follow the site's access above, and
+# every page and folder inside a section follows the section's access.
+#   public     anyone. A protected site has no public sections.
+#   protected  only the site's User role.
+#   emergency  the site's User role, and anyone who scans a break-glass card
+#              made for the site's Emergency access role. Such a card opens
+#              the emergency sections and nothing else on the site.
 # AGENTS.md lists the questions to answer before adding a section.
 sections: []
+
+# The pages that a break-glass card can open when its QR code is scanned,
+# each with the label that the gateway shows when the server owner makes a
+# card. A card page must be in an emergency section, or in a protected
+# section for a card made for the User role. A site with an emergency
+# section needs at least one card page in it. For example:
+#   card_pages:
+#     - path: /handbook/
+#       label: Emergency handbook
 
 # The content editor at /admin, which lets people edit pages in the browser
 # without a GitHub account.

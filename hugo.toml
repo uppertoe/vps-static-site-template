@@ -1,9 +1,11 @@
 # >>> generated from site.yaml by `make access`; do not edit by hand
 # The site's address and name come from site.yaml. On a public site with
-# protected sections, the cascade keeps each protected section out of the
-# search index, the sitemap, the feeds, the site-wide page lists and the
-# navigation that public pages show, and asks search engines not to index
-# it. The server's Caddy rules decide who may read it.
+# protected or emergency sections, the cascade keeps each of those sections
+# out of the search index, the sitemap, the feeds, the site-wide page lists
+# and the navigation that public pages show, and asks search engines not to
+# index it. On a protected site with emergency sections, the cascade keeps
+# each protected section out of the navigation that emergency pages show.
+# The server's Caddy rules decide who may read each section.
 baseURL = "https://example.example.org/"
 title = "Example site"
 cascade = [
