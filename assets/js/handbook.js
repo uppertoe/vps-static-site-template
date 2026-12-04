@@ -10,6 +10,7 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   var phone = window.matchMedia('(max-width: 900px)');
   var RECENT_KEY = 'hb-recent';
+  var FORGOT_KEY = 'hb-forgot-at';
   var RECENT_MAX = 8;
 
   function $(sel, el) { return (el || document).querySelector(sel); }
@@ -251,8 +252,16 @@
     }
   }
   var reader = root.dataset.reader;
-  if (/(^|;\s*)vps_signed_out=/.test(document.cookie)) {
+  // The gateway writes vps_signed_out=<unix seconds> when a session ends.
+  // The cookie lasts 30 days, so act once per ending: forget what was saved
+  // before that time, remember that it was done, and carry on as usual.
+  var ended = /(?:^|;\s*)vps_signed_out=(\d+)/.exec(document.cookie);
+  var endedAt = ended ? parseInt(ended[1], 10) : 0;
+  var forgotAt = 0;
+  try { forgotAt = parseInt(localStorage.getItem(FORGOT_KEY) || '0', 10) || 0; } catch (e) {}
+  if (endedAt > forgotAt) {
     forgetSaved();
+    try { localStorage.setItem(FORGOT_KEY, String(endedAt)); } catch (e) {}
   } else if (reader === 'network' || reader === 'card') {
     clearRecent();
   } else if (reader === 'person' && root.dataset.recent === 'true' && root.dataset.kind === 'page') {
