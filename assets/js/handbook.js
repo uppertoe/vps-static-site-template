@@ -307,7 +307,7 @@
   var note = $('.hb-saved-note');
   if (savedAt && note) {
     var when = new Date(savedAt).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
-    note.textContent = 'Saved for offline use on ' + when + '. The page may have changed since then.';
+    note.textContent = 'Saved for offline use on ' + when + '.';
     note.hidden = false;
   }
 

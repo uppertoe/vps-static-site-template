@@ -7,7 +7,7 @@
 {{- $cur := partial "hb/section.html" $page -}}
 {{- $brand := partialCached "hb/brand.html" "brand" -}}
 <ul class="hb-sections">
-  {{- range site.Data.site.sections }}
+  {{- range hugo.Data.site.sections }}
     {{- $s := . -}}
     {{- with site.GetPage (print "/" $s.path) }}
       {{- $landing := . -}}

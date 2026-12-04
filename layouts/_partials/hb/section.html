@@ -5,10 +5,10 @@
   danger colour, so that no palette makes an emergency look routine. */ -}}
 {{- $page := . -}}
 {{- $brand := partialCached "hb/brand.html" "brand" -}}
-{{- $out := dict "path" "" "access" site.Data.site.access "colour" "hb-caccent" "landing" site.Home -}}
+{{- $out := dict "path" "" "access" hugo.Data.site.access "colour" "hb-caccent" "landing" site.Home -}}
 {{- with $page.Section -}}
   {{- $path := . -}}
-  {{- range site.Data.site.sections -}}
+  {{- range hugo.Data.site.sections -}}
     {{- if eq .path $path -}}
       {{- $colours := $brand.colours -}}
       {{- $colour := print "hb-c" (mod (int .colour) (len $colours)) -}}

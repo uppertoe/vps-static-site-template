@@ -15,7 +15,7 @@
   </section>
   <div class="hb-home-body">
     <ul class="hb-section-cards">
-      {{- range site.Data.site.sections }}
+      {{- range hugo.Data.site.sections }}
         {{- $s := . -}}
         {{- with site.GetPage (print "/" $s.path) }}
           {{- $colour := print "hb-c" (mod (int $s.colour) (len $brand.colours)) -}}

@@ -9,7 +9,7 @@
   the header is missing. A saved copy of such a page is shown when the
   device is offline, or when the server asks the reader to sign in, for
   offline_days after it was saved. */ -}}
-{{- $d := site.Data.site -}}
+{{- $d := hugo.Data.site -}}
 {{- $sections := dict -}}
 {{- range $d.sections }}{{ $sections = merge $sections (dict .path (dict "access" .access "offline" .offline)) }}{{ end -}}
 'use strict';

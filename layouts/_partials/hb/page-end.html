@@ -4,7 +4,7 @@
 <div class="hb-actions">
   <button class="hb-print" type="button">Print this page</button>
   <button class="hb-copy-page" type="button">Copy a link to this page</button>
-  {{- if and site.Data.site.cms .File $sec.path }}
+  {{- if and hugo.Data.site.cms .File $sec.path }}
     {{- $rel := strings.TrimPrefix (print $sec.path "/") .File.Dir | strings.TrimSuffix "/" -}}
     {{- $entry := cond (eq .File.ContentBaseName "index") (print $rel "/index") (print $rel "/" .File.ContentBaseName) | strings.TrimPrefix "/" -}}
   <a class="hb-edit" href="{{ print "admin/#/collections/" $sec.path "/entries/" $entry | relURL }}">Edit this page</a>

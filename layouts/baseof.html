@@ -7,12 +7,12 @@
 {{- $sec := partial "hb/section.html" . -}}
 <!DOCTYPE html>
 <html lang="{{ .Site.Language.Lang }}" dir="ltr"
-  data-brand="{{ site.Data.site.brand | default "neutral" }}"
+  data-brand="{{ hugo.Data.site.brand | default "neutral" }}"
   data-access="{{ $sec.access }}"
   data-section="{{ $sec.path }}"
-  data-site-offline="{{ cond (site.Data.site.offline | default false) "true" "false" }}"
-  data-offline="{{ cond (and site.Data.site.offline (ne $sec.offline false)) "true" "false" }}"
-  data-recent="{{ cond (site.Data.site.recently_viewed | default false) "true" "false" }}"
+  data-site-offline="{{ cond (hugo.Data.site.offline | default false) "true" "false" }}"
+  data-offline="{{ cond (and hugo.Data.site.offline (ne $sec.offline false)) "true" "false" }}"
+  data-recent="{{ cond (hugo.Data.site.recently_viewed | default false) "true" "false" }}"
   {{- if .IsPage }} data-kind="page"{{ end }}>
   {{- partial "head.html" . -}}
   <body class="hb">

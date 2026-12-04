@@ -3,11 +3,11 @@
 # assets/brands/<name>/.
 [module]
   [module.hugoVersion]
-    min = "0.146.0"
+    min = "0.153.0"
   [[module.mounts]]
     source = "brands"
     target = "assets/brands"
-    excludeFiles = ["fonts/**"]
+    files = ["! fonts/**"]
   [[module.mounts]]
     source = "status"
     target = "assets/brands/status"
