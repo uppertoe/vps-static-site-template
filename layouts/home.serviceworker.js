@@ -113,7 +113,10 @@ async function page(event) {
   }
   if (!response.ok || !(response.headers.get('Content-Type') || '').includes('text/html')) return response;
 
-  const reader = gated ? (response.headers.get('X-Reader') || '') : '';
+  // Only the three values the gate sends count. Anything else, such as an
+  // older gateway's unfilled placeholder, is treated as no header at all.
+  const sent = gated ? (response.headers.get('X-Reader') || '') : '';
+  const reader = /^(person|network|card)$/.test(sent) ? sent : '';
   if (reader === 'network' || reader === 'card') {
     // Someone other than a signed-in person is using this device: drop the
     // saved copies of pages that need sign-in.

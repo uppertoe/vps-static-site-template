@@ -255,8 +255,12 @@
   // The gateway writes vps_signed_out=<unix seconds> when a session ends.
   // The cookie lasts 30 days, so act once per ending: forget what was saved
   // before that time, remember that it was done, and carry on as usual.
-  var ended = /(?:^|;\s*)vps_signed_out=(\d+)/.exec(document.cookie);
-  var endedAt = ended ? parseInt(ended[1], 10) : 0;
+  // Another site on the domain could plant an older copy of the cookie
+  // beside the gateway's, so the latest of every copy counts.
+  var endedAt = 0, ended, endedRe = /(?:^|;\s*)vps_signed_out=(\d+)/g;
+  while ((ended = endedRe.exec(document.cookie))) {
+    endedAt = Math.max(endedAt, parseInt(ended[1], 10) || 0);
+  }
   var forgotAt = 0;
   try { forgotAt = parseInt(localStorage.getItem(FORGOT_KEY) || '0', 10) || 0; } catch (e) {}
   if (endedAt > forgotAt) {
