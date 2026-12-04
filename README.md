@@ -16,6 +16,9 @@ show a page to readers wider than its own.
 - **Access declared in one file.** `site.yaml` says whether the site is
   public or protected, which sections need sign-in, and why. The server
   owner turns it into the server's rules with `make snippet`.
+- **Sections for people who have signed in.** A `signed_in` section needs
+  a person's own sign-in, even on a hospital computer that the server lets
+  into `protected` sections.
 - **Emergency sections for break-glass cards.** Staff with the site's User
   role and anyone with an Emergency access card can read an `emergency`
   section. The card opens nothing else on the site.
@@ -26,6 +29,14 @@ show a page to readers wider than its own.
 - **A content editor** at `/admin` (Decap CMS) that saves changes to GitHub
   in the editor's name, so editors need no GitHub account. The server's
   sign-in gateway decides who may edit, site by site.
+- **The Handbook layout, in the organisation's brand.** A header band in the
+  brand's colours, the section menu beside every page with each section's
+  access, an In short box, "On this page", search as you type, and a phone
+  menu. `brand: rch` or `brand: mch` in `site.yaml` picks the brand pack from
+  the shared vps-site-brands repository.
+- **Pages that open without a connection.** A phone or computer keeps a copy
+  of the pages it has opened, as `site.yaml` allows; a page that needs
+  sign-in is kept only for a person who signed in or a hospital computer.
 - **Nothing loaded from other sites.** The theme, the search library and
   the editor are vendored, with their versions and checksums in `VENDOR.md`.
 
@@ -63,9 +74,12 @@ You need Git, Hugo (the extended edition, at the version in
 |---|---|
 | `site.yaml` | The site's address, its access, the reason for each section and the pages a break-glass card can open. |
 | `content/` | The pages, one folder per section. |
-| `hugo.toml` | The navigation bar, search and the theme's options. |
+| `hugo.toml` | Search, the brand module and the theme's options. |
 | `static/admin/` | The content editor and its collections. |
-| `layouts/` | Overrides of the theme's templates. |
+| `layouts/` | The Handbook layout, which replaces the theme's page templates, and the service worker. |
+| `assets/css/handbook.css`, `assets/js/handbook.js` | The layout's style sheet and script. |
+| `_vendor/` | The brand packs, vendored by `make brands`. Never edited. |
+| `data/site.json` | Generated from `site.yaml` by `make access`. |
 | `themes/hextra/` | The theme, vendored. Never edited. |
 | `scripts/site.py` | The checks and the generated settings. |
 | `docs/` | How to write pages, the site's writing style, and deployment. |

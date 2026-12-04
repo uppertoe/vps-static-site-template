@@ -1,0 +1,45 @@
+/* The Monash Children's Hospital pack. Text pairs keep 4.5:1; check with
+   `make check`. The status colours are fixed by status.css. */
+@import url("../fonts/fonts.css");
+
+:root {
+  --brand-accent: #005ca9;
+  --brand-accent-ink: #ffffff;
+  --brand-ground: #f4f6fa;
+  --brand-surface: #ffffff;
+  --brand-ink: #1b1d33;
+  --brand-muted: #4a4f68;
+  --brand-rule: #d9dcea;
+  --brand-font-body: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --brand-font-heading: "Public Sans", var(--brand-font-body);
+
+  --brand-band: #25215d;
+  --brand-band-ink: #ffffff;
+  --brand-band-deep: #1a1745;
+  --brand-footer: #25215d;
+  --brand-footer-ink: #ffffff;
+  --brand-highlight: #fcaf17;
+  --brand-accent-tint: #e3eef8;
+  --brand-accent-tint-ink: #004a87;
+  --brand-line: linear-gradient(90deg, #25215d, #25215d);
+  --brand-motif: radial-gradient(rgba(255, 255, 255, 0.2) 1.2px, transparent 1.7px) 0 0 / 16px 16px;
+  --brand-hero-wash: radial-gradient(70% 90% at 100% 0%, rgba(37, 33, 93, 0.10), transparent 70%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-brand-dark] {
+    --brand-accent: #7fb2e5;
+    --brand-accent-ink: #0b1a2c;
+    --brand-ground: #12121f;
+    --brand-surface: #1b1b2d;
+    --brand-ink: #e9e9f2;
+    --brand-muted: #a9abc4;
+    --brand-rule: #2d2d45;
+    --brand-band: #25215d;
+    --brand-band-deep: #16133a;
+    --brand-footer: #16133a;
+    --brand-accent-tint: #1d2c48;
+    --brand-accent-tint-ink: #d4e4f6;
+    --brand-hero-wash: none;
+  }
+}

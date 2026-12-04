@@ -102,3 +102,19 @@ from a CDN and are not available on this site.
 
 `make serve` shows the site at http://localhost:1313 and rebuilds it as you
 edit. `make check` runs everything CI runs; run it before every commit.
+
+## The In short box
+
+Put the few facts a reader needs first at the top of a page, in the In
+short box. Each fact has an icon from the theme's set (such as `clock`,
+`phone`, `calendar`, `beaker` or `information-circle`), a short label, and
+the fact itself:
+
+```
+{{</* facts */>}}
+{{</* fact icon="clock" label="Food" */>}}A light meal up to six hours before{{</* /fact */>}}
+{{</* fact icon="beaker" label="Clear fluids" */>}}Until one hour before{{</* /fact */>}}
+{{</* /facts */>}}
+```
+
+Keep each fact to a few words; the page below says the rest in full.

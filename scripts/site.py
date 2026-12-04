@@ -16,7 +16,7 @@ out of everything a public visitor can fetch (search index, sitemap, feeds,
 navigation) through the cascade this script writes into hugo.toml. The leak
 check proves the second part on every build.
 
-A section has one of three kinds of access, and each admits more readers
+A section has one of four kinds of access, and each admits more readers
 than the one after it:
 
     public     anyone
@@ -24,6 +24,9 @@ than the one after it:
                cards made for the site's card role, CARD_ROLE below
     protected  the site's User role only; a card made for the card role
                never reaches it
+    signed_in  a person who has signed in and holds the site's User role;
+               a hospital network that holds the role does not open it, and
+               neither does a card
 
 A page may show only what every one of its own readers may read, so the
 leak check looks for each page in every file that wider readers can fetch.
@@ -51,6 +54,7 @@ SITE_YAML = ROOT / "site.yaml"
 HUGO_TOML = ROOT / "hugo.toml"
 CMS_CONFIG = ROOT / "static" / "admin" / "config.yml"
 CONTENT = ROOT / "content"
+SITE_DATA = ROOT / "data" / "site.json"
 
 BEGIN = "# >>> generated from site.yaml by `make access`; do not edit by hand"
 END = "# <<< end of generated block"
@@ -60,10 +64,12 @@ DOMAIN_RE = re.compile(r"^(?=.{1,200}$)([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2
 REPO_RE = re.compile(r"^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$")
 BRANCH_RE = re.compile(r"^[A-Za-z0-9._/-]+$")
 # Folder names that Hugo, the theme or the CMS already use at the site root.
-RESERVED = {"admin", "tags", "categories", "search", "images", "css", "js", "fonts", "files", "lib"}
+RESERVED = {"admin", "tags", "categories", "search", "images", "css", "js", "fonts", "files", "lib", "brands", "sw.js", "offline"}
+# The brand packs in the vps-site-brands module.
+BRANDS = ("neutral", "rch", "mch")
 
 # A section's access, ranked by how few people may read it.
-RANK = {"public": 0, "emergency": 1, "protected": 2}
+RANK = {"public": 0, "emergency": 1, "protected": 2, "signed_in": 3}
 # The role that only break-glass cards hold, guarding the emergency sections.
 CARD_ROLE = "emergency"
 CARD_ROLE_LABEL = "Emergency access"
@@ -92,6 +98,10 @@ SHARED_FILES = (
     "/site.webmanifest",
     "/en.search.min.*",
     "/en.search-dialog.min.*",
+    "/css/handbook.min.*",
+    "/js/handbook.min.*",
+    "/brands/*",
+    "/sw.js",
 )
 # Suffixes that Hugo reads as pages. Only .md is allowed, because the checks
 # read only .md files.
@@ -127,7 +137,10 @@ def load_site(path: Path = SITE_YAML) -> dict:
 def check_site(site: dict) -> list[str]:
     """Problems with site.yaml on its own, before it is compared with the repo."""
     p: list[str] = []
-    allowed = {"slug", "host", "domain", "title", "repo", "branch", "access", "sections", "card_pages", "cms", "patient_information"}
+    allowed = {
+        "slug", "host", "domain", "title", "repo", "branch", "access", "sections", "card_pages", "cms",
+        "patient_information", "brand", "offline", "offline_days", "recently_viewed",
+    }
     for key in sorted(set(site) - allowed):
         p.append(f"site.yaml: unknown setting '{key}'")
 
@@ -162,6 +175,15 @@ def check_site(site: dict) -> list[str]:
     if not isinstance(site.get("cms"), bool):
         p.append("site.yaml: 'cms' must be true or false")
 
+    if site.get("brand", "neutral") not in BRANDS:
+        p.append("site.yaml: 'brand' must be one of " + ", ".join(BRANDS))
+    for key in ("offline", "recently_viewed"):
+        if not isinstance(site.get(key, True), bool):
+            p.append(f"site.yaml: '{key}' must be true or false")
+    days = site.get("offline_days", 30)
+    if not isinstance(days, int) or isinstance(days, bool) or not 1 <= days <= 90:
+        p.append("site.yaml: 'offline_days' must be a whole number of days from 1 to 90")
+
     pi = site.get("patient_information")
     if not isinstance(pi, bool):
         p.append("site.yaml: 'patient_information' must be true or false")
@@ -183,7 +205,7 @@ def check_site(site: dict) -> list[str]:
         if not isinstance(s, dict):
             p.append(f"{where} must be a mapping with path, access and reason")
             continue
-        for key in sorted(set(s) - {"path", "access", "reason"}):
+        for key in sorted(set(s) - {"path", "access", "reason", "offline"}):
             p.append(f"{where}: unknown setting '{key}'")
         path = s.get("path")
         if not isinstance(path, str) or not NAME_RE.match(path):
@@ -198,7 +220,9 @@ def check_site(site: dict) -> list[str]:
         elif is_shared(f"/{path}") or is_shared(f"/{path}/"):
             p.append(f"{where} has the name of one of the theme's files. Choose another folder name.")
         if s.get("access") not in RANK:
-            p.append(f"{where}: 'access' must be public, emergency or protected")
+            p.append(f"{where}: 'access' must be public, emergency, protected or signed_in")
+        if not isinstance(s.get("offline", True), bool):
+            p.append(f"{where}: 'offline' must be true or false")
         reason = s.get("reason")
         if not isinstance(reason, str) or len(reason.strip()) < 10 or "\n" in reason.strip():
             p.append(f"{where}: 'reason' must be one sentence saying who reads the section and why it has this access")
@@ -249,6 +273,8 @@ def check_card_pages(site: dict) -> list[str]:
                 in_emergency = True
             elif here == "public":
                 p.append(f"{where} is a public page. Choose a page in an emergency or protected section.")
+            elif here == "signed_in":
+                p.append(f"{where} is in a signed_in section, which a card never opens. Choose a page in an emergency or protected section.")
         elif site.get("access") != "protected":
             p.append(f"{where} is a public page. Choose a page in an emergency or protected section.")
     emergency = [s for s, a in access.items() if a == "emergency"]
@@ -262,13 +288,29 @@ def paths_with(site: dict, access: str) -> list[str]:
     return [s["path"] for s in site.get("sections", []) if s.get("access") == access]
 
 
-def hidden_paths(site: dict) -> list[str]:
-    """Sections whose pages the cascade keeps out of what wider readers see.
-    On a public site, every section that needs sign-in. On a protected site
-    with emergency sections, the protected ones, which a card cannot read."""
+def full_hidden_paths(site: dict) -> list[str]:
+    """Sections that the cascade keeps out of the search index, the
+    sitemap, the feeds, the page lists and the navigation that wider readers
+    see. On a public site, every section that needs sign-in. On a protected
+    site, the signed_in sections, because the search index and the sitemap
+    of a protected site are read by hospital networks too."""
     if site.get("access") == "public":
         return [s["path"] for s in site.get("sections", []) if s.get("access") != "public"]
-    return paths_with(site, "protected") if paths_with(site, "emergency") else []
+    return paths_with(site, "signed_in")
+
+
+def nav_hidden_paths(site: dict) -> list[str]:
+    """On a protected site with emergency sections, the protected sections,
+    which a card cannot read: the cascade keeps them out of the navigation
+    only, because the search index and sitemap already need the User role."""
+    if site.get("access") == "protected" and paths_with(site, "emergency"):
+        return paths_with(site, "protected")
+    return []
+
+
+def hidden_paths(site: dict) -> list[str]:
+    """Sections whose pages the cascade keeps out of what wider readers see."""
+    return full_hidden_paths(site) + nav_hidden_paths(site)
 
 
 def is_mixed(site: dict) -> bool:
@@ -285,11 +327,12 @@ def access_of(site: dict, path: str) -> str:
 
 
 def describe(site: dict) -> str:
-    kinds = [a for a in ("protected", "emergency") if paths_with(site, a)]
+    kinds = [a for a in ("protected", "signed_in", "emergency") if paths_with(site, a)]
     if site["access"] == "public" and kinds:
-        return "public with " + " and ".join(kinds) + " sections"
-    if site["access"] == "protected" and "emergency" in kinds:
-        return "protected with emergency sections"
+        return "public with " + ", ".join(kinds) + " sections"
+    kinds = [a for a in kinds if a != "protected"]
+    if site["access"] == "protected" and kinds:
+        return "protected with " + " and ".join(kinds) + " sections"
     return site["access"]
 
 
@@ -320,20 +363,20 @@ def hugo_block(site: dict) -> str:
         f"baseURL = {json.dumps(site_url(site))}",
         f"title = {json.dumps(site['title'])}",
     ]
-    paths = hidden_paths(site)
-    if paths and site["access"] == "protected":
+    full, nav = full_hidden_paths(site), nav_hidden_paths(site)
+    if paths_with(site, "signed_in"):
+        lines.append("# Signed_in sections are kept out of everything that a hospital network")
+        lines.append("# or a card can fetch, on a protected site as on a public one.")
+    if full or nav:
+        lines.append("cascade = [")
         # The search index, the sitemap and the feeds of a protected site
         # need the User role, which a card never holds, so only the
         # navigation that each page carries leaves the protected sections out.
-        lines.append("cascade = [")
-        for path in paths:
+        for path in nav:
             lines.append(
                 "  { target = { path = " + json.dumps("/" + path) + " }, params = { sidebar = { exclude = true } } },"
             )
-        lines.append("]")
-    elif paths:
-        lines.append("cascade = [")
-        for path in paths:
+        for path in full:
             lines.append(
                 "  { target = { path = "
                 + json.dumps("{/" + path + ",/" + path + "/**}")
@@ -344,6 +387,7 @@ def hugo_block(site: dict) -> str:
                 "  { target = { path = " + json.dumps("/" + path) + " }, params = { sidebar = { exclude = true } } },"
             )
         lines.append("]")
+    if full:
         lines.append("# Tag and category pages list every page that carries the term, local")
         lines.append("# pages included, so a site with protected sections has none.")
         lines.append('disableKinds = ["taxonomy", "term"]')
@@ -384,8 +428,34 @@ def replace_block(text: str, block: str, name: str) -> str:
     return text[:start] + block + text[end:]
 
 
+def site_data(site: dict) -> str:
+    """data/site.json: what the layouts and the service worker need to know
+    about the site's access, its brand and its offline settings."""
+    offline = site.get("offline", True)
+    data = {
+        "_generated": "from site.yaml by `make access`; do not edit by hand",
+        "access": site["access"],
+        "brand": site.get("brand", "neutral"),
+        "cms": site["cms"],
+        "offline": offline,
+        "offline_days": site.get("offline_days", 30),
+        "recently_viewed": site.get("recently_viewed", True),
+        "sections": [
+            {
+                "path": s["path"],
+                "access": s["access"],
+                "offline": bool(offline and s.get("offline", True)),
+                "colour": i,
+            }
+            for i, s in enumerate(site.get("sections", []))
+        ],
+    }
+    return json.dumps(data, indent=2) + "\n"
+
+
 def generated_files(site: dict) -> dict[Path, str]:
     out = {HUGO_TOML: replace_block(HUGO_TOML.read_text(encoding="utf-8"), hugo_block(site), "hugo.toml")}
+    out[SITE_DATA] = site_data(site)
     if site.get("cms") and CMS_CONFIG.exists():
         out[CMS_CONFIG] = replace_block(CMS_CONFIG.read_text(encoding="utf-8"), cms_block(site), "static/admin/config.yml")
     return out
@@ -419,6 +489,17 @@ def check_repo(site: dict) -> list[str]:
             p.append(f"hugo.toml sets '{key}' outside the generated block; site.yaml decides it")
     if re.search(r"(?m)^\s*\[\[?cascade", hugo):
         p.append("hugo.toml has a [cascade] table; the generated block holds the only cascade")
+    # Every page could show a menu, so a menu may link to a section that
+    # needs sign-in only at its landing page.
+    for m in re.finditer(r'(?m)^\s*(?:pageRef|url)\s*=\s*"([^"]*)"', tail):
+        parts = [x for x in m.group(1).split("#")[0].split("/") if x]
+        if len(parts) > 1 and access_of(site, parts[0]) != "public" and any(
+            sec.get("path") == parts[0] for sec in site.get("sections", [])
+        ):
+            p.append(
+                f"hugo.toml's menu links to {m.group(1)}, inside a section that needs sign-in. "
+                f"Link only to the section's landing page, /{parts[0]}/."
+            )
 
     # Pages are Markdown and shortcodes. A page in a section that the
     # cascade hides may not undo the cascade from its own front matter, and
@@ -440,6 +521,7 @@ def check_repo(site: dict) -> list[str]:
 
     mixed = is_mixed(site)
     guarded = set(hidden_paths(site))
+    no_terms = set(full_hidden_paths(site))
     for f in sorted(CONTENT.rglob("*.md")) if CONTENT.is_dir() else []:
         rel = f.relative_to(ROOT)
         meta, body = _front(f.read_text(encoding="utf-8", errors="replace"))
@@ -458,7 +540,7 @@ def check_repo(site: dict) -> list[str]:
         parts = f.relative_to(CONTENT).parts
         if mixed and len(parts) > 1 and parts[0] in guarded:
             for key in ("tags", "categories"):
-                if meta.get(key) and site["access"] == "public":
+                if meta.get(key) and parts[0] in no_terms:
                     p.append(f"{rel} needs sign-in and carries {key}. Remove them.")
             for key in ("build", "sitemap", "excludeSearch", "noindex", "sidebar", "url", "aliases", "cascade"):
                 if key in meta:
@@ -543,7 +625,7 @@ def link_warnings(site: dict) -> list[str]:
     every page, but a card that follows a link in the text is asked to sign
     in, so the author hears about it."""
     out: list[str] = []
-    protected = paths_with(site, "protected")
+    protected = paths_with(site, "protected") + paths_with(site, "signed_in")
     if not protected:
         return out
     link = re.compile(
@@ -588,7 +670,7 @@ def check_cms(site: dict) -> list[str]:
             if not isinstance(c, dict):
                 continue
             folder = str(c.get("folder", "")).strip("/")
-            if site["access"] == "public" and any(folder == f"content/{x}" for x in hidden_paths(site)):
+            if any(folder == f"content/{x}" for x in full_hidden_paths(site)):
                 names = {f.get("name") for f in c.get("fields") or [] if isinstance(f, dict)}
                 if names & {"tags", "categories"}:
                     p.append(f"static/admin/config.yml offers tags for {folder}, which needs sign-in. Remove the field.")
@@ -602,7 +684,7 @@ def cmd_validate() -> int:
         problems = check_repo(site)
         try:
             for path, want in generated_files(site).items():
-                if path.read_text(encoding="utf-8") != want:
+                if not path.exists() or path.read_text(encoding="utf-8") != want:
                     problems.append(f"{path.relative_to(ROOT)} is out of date with site.yaml (run: make access)")
         except Problems as e:
             problems.extend(e.problems)
@@ -629,9 +711,11 @@ def cmd_access(check: bool) -> int:
         return 1
     stale = []
     for path, want in generated_files(site).items():
-        if path.read_text(encoding="utf-8") != want:
+        have = path.read_text(encoding="utf-8") if path.exists() else None
+        if have != want:
             stale.append(path)
             if not check:
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(want, encoding="utf-8")
     for path in stale:
         verb = "is out of date" if check else "was rewritten"
@@ -811,6 +895,10 @@ LEAK_TEXT = {
         "These files show User-only pages to break-glass cards:",
         "Remove the link or text, or link only to the section's landing page, such as /{door}/.",
     ),
+    2: (
+        "These files show signed_in pages to readers who have not signed in, such as a hospital network:",
+        "Remove the link or text, or link only to the section's landing page, such as /{door}/.",
+    ),
     "loads": (
         "These pages load files that some of their readers cannot open:",
         "Move each image or file beside the page that shows it.",
@@ -833,16 +921,19 @@ def cmd_leaks(build: Path) -> int:
     # On a protected site with emergency sections, User-only pages are read
     # too, for images taken from static/images/.
     shared_images = site["access"] == "protected" and bool(paths_with(site, "emergency"))
-    files: dict[int, list] = {0: [], 1: [], 2: []}
+    # Pages in signed_in sections must also be absent from what the User
+    # role alone (a hospital network) can fetch.
+    person_only = bool(paths_with(site, "signed_in"))
+    files: dict[int, list] = {0: [], 1: [], 2: [], 3: []}
     for f in sorted(build.rglob("*")):
         if not f.is_file() or f.suffix not in TEXT_SUFFIXES:
             continue
         rel = f.relative_to(build).as_posix()
         rank = file_rank(site, rel)
-        if rank in (0, 1) or (rank == 2 and shared_images and rel.endswith(".html")):
+        if rank in (0, 1) or (rank == 2 and (person_only or (shared_images and rel.endswith(".html")))):
             raw = f.read_text(encoding="utf-8", errors="replace")
             files[rank].append((rel, raw, _normalise(raw)))
-    if not files[0] and not files[1]:
+    if not files[0] and not files[1] and not person_only:
         print("Leak check: every page needs the site's User role, so no page can leak.")
         return 0
     pages = gated_pages(site)
@@ -853,7 +944,7 @@ def cmd_leaks(build: Path) -> int:
         x for s in site.get("sections", []) if s.get("access") != "public" for x in (f"/{s['path']}/", f"/{s['path']}")
     }
 
-    out: dict = {0: [], 1: [], "loads": [], "images": []}
+    out: dict = {0: [], 1: [], 2: [], "loads": [], "images": []}
     for page in pages:
         needles = []
         if not page["root"]:
@@ -884,7 +975,7 @@ def cmd_leaks(build: Path) -> int:
                 continue
             # A link, relative ones resolved, may reach a page that needs
             # more than the file's readers have only at a section's door.
-            if rank < 2:
+            if rank < 3:
                 for href in HREF_RE.findall(raw):
                     path = resolve(site, rel, href)
                     if path and path not in doors and (path_rank(site, path) or 0) > rank:
@@ -895,26 +986,26 @@ def cmd_leaks(build: Path) -> int:
                 path = resolve(site, rel, loaded(tag))
                 if not path or path.endswith("/"):
                     continue
-                if rank < 2 and (path_rank(site, path) or 0) > rank:
+                if (path_rank(site, path) or 0) > rank:
                     out["loads"].append(f"{rel} loads {path}")
                     break
-                if rank == 2 and path.startswith("/images/") and not is_shared(path):
+                if rank == 2 and shared_images and path.startswith("/images/") and not is_shared(path):
                     out["images"].append(f"{rel} loads {path}")
                     break
     if any(out.values()):
-        for key in (0, 1, "loads", "images"):
+        for key in (0, 1, 2, "loads", "images"):
             if out[key]:
                 head, fix = LEAK_TEXT[key]
                 print(head, file=sys.stderr)
                 for x in out[key]:
                     print(f"  - {x}", file=sys.stderr)
-                wider = [s["path"] for s in site["sections"] if key in (0, 1) and RANK.get(s.get("access"), 0) > key]
+                wider = [s["path"] for s in site["sections"] if key in (0, 1, 2) and RANK.get(s.get("access"), 0) > key]
                 print(fix.format(door=(wider or ["staff"])[0]), file=sys.stderr)
         return 1
     checked = [p for p in pages if any(files[r] for r in range(p["rank"]))]
     print(
         f"Leak check: {len(checked)} pages that need sign-in are absent from the "
-        f"{len(files[0]) + len(files[1])} files that wider readers can fetch."
+        f"{sum(len(v) for v in files.values())} files that wider readers can fetch."
     )
     return 0
 
@@ -941,6 +1032,7 @@ def caddy_block(site: dict) -> str:
     root = f"/srv/www/{slug}"
     protected = paths_with(site, "protected")
     emergency = paths_with(site, "emergency")
+    signed_in = paths_with(site, "signed_in")
     cards = site.get("card_pages") or []
     gated = site["access"] == "protected" or bool(hidden_paths(site))
     lines = [
@@ -980,6 +1072,13 @@ def caddy_block(site: dict) -> str:
                     lines.append(f"#   /{s['path']}/: {s['reason']}")
     else:
         lines.append("# The whole site is public.")
+    if signed_in:
+        lines.append("# These sections need a person who has signed in with the site's User role;")
+        lines.append("# a hospital network that holds the role does not open them:")
+        for s in site["sections"]:
+            if s["access"] == "signed_in":
+                lines.append(f"#   /{s['path']}/: {s['reason']}")
+        lines.append("# The role_gate_person guard must exist in apps/auth/auth.caddy first.")
     if site["cms"]:
         lines.append("# Saving through the content editor at /admin needs the site's role in the")
         lines.append("# CMS app, which the cms-auth broker checks.")
@@ -1002,12 +1101,12 @@ def caddy_block(site: dict) -> str:
         lines += ["\tfile_server", "}"]
         return "\n".join(lines) + "\n"
 
-    def guarded(name: str, paths: list[str], role: str) -> list[str]:
+    def guarded(name: str, paths: list[str], role: str, gate: str = "role_gate") -> list[str]:
         return [
             "",
             f"\t@{name} path " + " ".join(paths),
             f"\thandle @{name} {{",
-            f'\t\timport role_gate "{slug}" "{role}"',
+            f'\t\timport {gate} "{slug}" "{role}"',
             "\t\tfile_server",
             "\t}",
         ]
@@ -1015,6 +1114,8 @@ def caddy_block(site: dict) -> str:
     def folders(paths: list[str]) -> list[str]:
         return [x for p in paths for x in (f"/{p}", f"/{p}/*")]
 
+    if signed_in:
+        lines += guarded("signedin", folders(signed_in), "user", "role_gate_person")
     if site["access"] == "public":
         users = user_paths(site)
         if users:
@@ -1096,6 +1197,11 @@ def cmd_snippet() -> int:
         n = 5
     out.append(f"{n}. Re-render and commit: bash scaffold/docker/render-caddy-routes.sh && git add -A")
     out.append("")
+    if paths_with(site, "signed_in"):
+        out.append("   The site has signed_in sections, guarded by role_gate_person. That guard is")
+        out.append("   not yet in the server's apps/auth/auth.caddy; add it there, with its security")
+        out.append("   review, before pasting this block, or the render step will fail.")
+        out.append("")
     gated = site["access"] == "protected" or is_mixed(site)
     emergency = paths_with(site, "emergency")
     if emergency:

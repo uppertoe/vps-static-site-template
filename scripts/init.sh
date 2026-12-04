@@ -124,13 +124,11 @@ perl -pi -e 's/^  description = .*$/  description = "$ENV{TITLE}"/' hugo.toml
 cat > content/_index.md <<EOF
 ---
 title: "$title"
-layout: hextra-home
 ---
-
-{{< hextra/hero-headline >}}
-  $title
-{{< /hextra/hero-headline >}}
 EOF
+
+# The site's own module path, which Hugo reads beside the brand packs.
+perl -pi -e "s{^module .*}{module github.com/$owner/$repo}" go.mod
 
 cat > site.yaml <<EOF
 # site.yaml: what this site is, where it is served, and who may read each
@@ -152,6 +150,9 @@ domain: $domain
 # The site's name as readers see it, in the header and the browser tab.
 title: "$title"
 
+# The organisation's brand pack: neutral, rch or mch. AGENTS.md asks which.
+brand: neutral
+
 # The GitHub repository that holds this site, as owner/name.
 repo: $owner/$repo
 branch: main
@@ -168,9 +169,13 @@ access: $access
 # page and any page directly in content/ follow the site's access above, and
 # every page and folder inside a section follows the section's access.
 #   public     anyone; not allowed on a protected site
-#   protected  only the site's User role
+#   protected  only the site's User role, which the gateway may also give
+#              to a hospital network
+#   signed_in  only a person who has signed in with the site's User role;
+#              a hospital network does not open it, and neither does a card
 #   emergency  the User role and Emergency access cards, which open
 #              nothing else
+# A section may also say offline: false to keep its pages off devices.
 # AGENTS.md lists the questions to answer before adding a section.
 sections: []
 
@@ -180,6 +185,13 @@ sections: []
 #   card_pages:
 #     - path: /handbook/
 #       label: Emergency handbook
+
+# Saving pages for offline use, for offline_days after they were saved,
+# and a "Recently viewed" list for a person who has signed in. AGENTS.md
+# asks about each.
+offline: true
+offline_days: 30
+recently_viewed: true
 
 # The content editor at /admin, which lets people edit pages in the browser
 # without a GitHub account.
