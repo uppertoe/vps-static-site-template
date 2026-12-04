@@ -1,0 +1,9 @@
+# The Monash Children's Hospital pack. Colours come from the MCH anaesthesia
+# dash site (mch-dash-hugo, assets/css/main.css): the Monash Health palette.
+name: mch
+organisation: Monash Children's Hospital
+short_name: MCH
+motif: dots
+heading_font: Public Sans
+section_colours: ["#005ca9", "#02756f", "#742876", "#fcaf17"]
+line_colours: ["#25215d"]

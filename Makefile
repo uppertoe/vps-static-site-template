@@ -6,7 +6,7 @@ PYTHON ?= python3
 # A build for the checks, kept out of the repository. Hugo empties it first.
 CHECK_DIR ?= $(or $(TMPDIR),/tmp)/site-check-$(notdir $(CURDIR))
 
-.PHONY: serve build access check snippet hugo-version
+.PHONY: serve build access check snippet brands hugo-version
 
 ## serve: preview the site at http://localhost:1313, rebuilt as you edit.
 serve: hugo-version
@@ -29,6 +29,12 @@ check: hugo-version
 ## snippet: print what the server owner adds to the server repo.
 snippet:
 	@$(PYTHON) scripts/site.py snippet
+
+## brands: refresh the vendored brand packs in _vendor/ after go.mod changes.
+## Needs Go and the network.
+brands:
+	$(HUGO) mod get github.com/uppertoe/vps-site-brands
+	$(HUGO) mod vendor
 
 hugo-version:
 	@want="$$(tr -d '[:space:]' < .hugo-version)"; \

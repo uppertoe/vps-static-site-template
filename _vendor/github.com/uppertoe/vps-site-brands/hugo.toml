@@ -1,0 +1,16 @@
+# Hugo module settings. A site imports this repository and picks a pack with
+# `brand:` in its site.yaml; the site's layouts read the pack from
+# assets/brands/<name>/.
+[module]
+  [module.hugoVersion]
+    min = "0.146.0"
+  [[module.mounts]]
+    source = "brands"
+    target = "assets/brands"
+    excludeFiles = ["fonts/**"]
+  [[module.mounts]]
+    source = "status"
+    target = "assets/brands/status"
+  [[module.mounts]]
+    source = "brands/fonts"
+    target = "static/brands/fonts"

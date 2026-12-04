@@ -1,0 +1,13 @@
+# The Royal Children's Hospital pack. Colours come from the RCH anaesthesia
+# dash site (rch-dash-hugo, assets/css/main.css).
+name: rch
+organisation: The Royal Children's Hospital Melbourne
+short_name: RCH
+# The header motif: pinstripes, dots or plain. Each pack keeps one.
+motif: pinstripes
+heading_font: Figtree
+# Colours a site or app picks from for its sections, in order. Each passes
+# 3:1 against white as a border or bar; none is used as text colour.
+section_colours: ["#006ba3", "#fdb913", "#82c341", "#f26c52"]
+# The four-colour line under the header and across the home page hero.
+line_colours: ["#008ccc", "#fdb913", "#f26c52", "#82c341"]

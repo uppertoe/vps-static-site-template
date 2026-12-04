@@ -1,0 +1,17 @@
+{{- /* Project override of Hextra's scripts partial. It keeps the theme's core
+  scripts (tabs, code copy) and the search index, drops the search dialog,
+  which the Handbook header replaces with its own search box, and adds the
+  Handbook script. Nothing loads from another site. */ -}}
+{{- partial "scripts/core.html" . -}}
+{{- if (site.Params.search.enable | default true) -}}
+  {{- $jsSearch := resources.Get "js/flexsearch.js" | resources.ExecuteAsTemplate (printf "%s.search.js" .Language.Lang) . -}}
+  {{- if hugo.IsProduction }}{{ $jsSearch = $jsSearch | minify | fingerprint }}{{ end -}}
+  {{- with resources.Get site.Params.search.flexsearch.js -}}
+    {{- $flex := . | fingerprint }}
+    <script defer src="{{ $flex.RelPermalink }}" integrity="{{ $flex.Data.Integrity }}"></script>
+  {{- end }}
+    <script defer src="{{ $jsSearch.RelPermalink }}"{{ with $jsSearch.Data.Integrity }} integrity="{{ . }}"{{ end }}></script>
+{{- end -}}
+{{- $hb := resources.Get "js/handbook.js" -}}
+{{- if hugo.IsProduction }}{{ $hb = $hb | minify | fingerprint }}{{ end }}
+<script defer src="{{ $hb.RelPermalink }}"{{ with $hb.Data.Integrity }} integrity="{{ . }}"{{ end }}></script>
