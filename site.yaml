@@ -17,6 +17,11 @@ domain: example.org
 # The site's name as readers see it, in the header and the browser tab.
 title: Example site
 
+# The organisation's brand pack: its colours, heading font, header pattern
+# and logo. One of neutral, rch or mch. The packs live in the
+# vps-site-brands repository.
+brand: neutral
+
 # The GitHub repository that holds this site, as owner/name.
 repo: example-org/example-site
 branch: main
@@ -33,9 +38,15 @@ access: public
 # page and any page directly in content/ follow the site's access above, and
 # every page and folder inside a section follows the section's access.
 #   public     anyone; not allowed on a protected site
-#   protected  only the site's User role
+#   protected  only the site's User role, which the gateway may also give
+#              to a hospital network, so a hospital computer that nobody has
+#              signed in to can open it
+#   signed_in  only a person who has signed in with the site's User role;
+#              a hospital network does not open it, and neither does a card
 #   emergency  the User role and Emergency access cards, which open
 #              nothing else
+# A section may also say `offline: false` to keep its pages off devices
+# even when the site saves pages for offline use.
 sections:
   - path: guidelines
     access: public
@@ -50,6 +61,19 @@ sections:
 #   card_pages:
 #     - path: /handbook/
 #       label: Emergency handbook
+
+# Saving pages for offline use. When true, a device keeps a copy of each
+# page it has opened, so the page still opens without a connection. A page
+# that needs sign-in is kept only for a person who signed in or a hospital
+# network, never for an Emergency access card, and is shown for
+# offline_days after it was saved.
+offline: true
+offline_days: 30
+
+# A "Recently viewed" list on the home page and in the phone menu, kept on
+# the device for a person who has signed in. It is never kept for a
+# hospital network or a card.
+recently_viewed: true
 
 # The content editor at /admin, which lets people edit pages in the browser
 # without a GitHub account. Editors need the site's role in the gateway's CMS
