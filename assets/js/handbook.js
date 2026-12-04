@@ -68,10 +68,15 @@
   }
 
   // On this page: scroll spy --------------------------------------------------
+  // The theme puts a heading's id on an anchor inside it, a little above the
+  // text; idOf and headingOf move between the two.
+  function idOf(h) { var a = h.id ? h : h.querySelector('[id]'); return a ? a.id : ''; }
+  function headingOf(id) {
+    var el = id && document.getElementById(id);
+    return el ? (el.closest('h1, h2, h3, h4') || el) : null;
+  }
   var tocLinks = $$('.hb-toc a');
-  var headings = tocLinks.map(function (a) {
-    return document.getElementById(decodeURIComponent(a.hash.slice(1)));
-  });
+  var headings = tocLinks.map(function (a) { return headingOf(decodeURIComponent(a.hash.slice(1))); });
   function spy() {
     if (!tocLinks.length) return;
     var current = -1;
@@ -87,7 +92,7 @@
   // Landing highlight on the heading a link points to --------------------------
   function land() {
     if (!location.hash) return;
-    var el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    var el = headingOf(decodeURIComponent(location.hash.slice(1)));
     if (!el || !/^H[2-4]$/.test(el.tagName)) return;
     el.classList.add('hb-landed');
     setTimeout(function () { el.classList.remove('hb-landed'); }, 1100);
@@ -95,16 +100,18 @@
   window.addEventListener('hashchange', land);
 
   // Copy a link to a heading or the page ----------------------------------------
-  $$('.hb-main .content h2[id], .hb-main .content h3[id]').forEach(function (h) {
+  $$('.hb-main .content h2, .hb-main .content h3').forEach(function (h) {
     if (h.closest('.hb-facts')) return;
+    var id = idOf(h);
+    if (!id) return;
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'hb-anchor';
     b.textContent = '#';
     b.setAttribute('aria-label', 'Copy a link to this section');
     b.addEventListener('click', function () {
-      var url = location.origin + location.pathname + '#' + h.id;
-      history.replaceState(null, '', '#' + h.id);
+      var url = location.origin + location.pathname + '#' + id;
+      history.replaceState(null, '', '#' + id);
       copy(url);
     });
     h.appendChild(b);

@@ -489,6 +489,17 @@ def check_repo(site: dict) -> list[str]:
             p.append(f"hugo.toml sets '{key}' outside the generated block; site.yaml decides it")
     if re.search(r"(?m)^\s*\[\[?cascade", hugo):
         p.append("hugo.toml has a [cascade] table; the generated block holds the only cascade")
+    # Every page could show a menu, so a menu may link to a section that
+    # needs sign-in only at its landing page.
+    for m in re.finditer(r'(?m)^\s*(?:pageRef|url)\s*=\s*"([^"]*)"', tail):
+        parts = [x for x in m.group(1).split("#")[0].split("/") if x]
+        if len(parts) > 1 and access_of(site, parts[0]) != "public" and any(
+            sec.get("path") == parts[0] for sec in site.get("sections", [])
+        ):
+            p.append(
+                f"hugo.toml's menu links to {m.group(1)}, inside a section that needs sign-in. "
+                f"Link only to the section's landing page, /{parts[0]}/."
+            )
 
     # Pages are Markdown and shortcodes. A page in a section that the
     # cascade hides may not undo the cascade from its own front matter, and

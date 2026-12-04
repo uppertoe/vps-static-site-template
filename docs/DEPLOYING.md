@@ -49,6 +49,36 @@ The orchestrator builds the site when it starts and on every push to the
 site's branch. Its status page, `https://hooks.<domain>/status`, shows each
 site's last build.
 
+## What the server needs for this layout
+
+Three server changes support the Handbook layout. Until each is in place,
+the site still works, and the part that depends on it stays off.
+
+- **The `role_gate_person` guard.** A site with `signed_in` sections guards
+  them with `import role_gate_person "<slug>" "user"`, which admits only a
+  person who has signed in, never a hospital network or a card. The guard
+  is not yet in the server's `apps/auth/auth.caddy`; it must be added there,
+  with its own security review, before a snippet that uses it is pasted, or
+  the route render fails.
+- **The `X-Reader` header.** The service worker saves a page that needs
+  sign-in only when the gate's response says who it admitted:
+  `X-Reader: person`, `network` or `card`, with no address. Until the gate
+  sends it, no page that needs sign-in is saved on any device, and
+  "Recently viewed" stays empty; public pages are still saved.
+- **The `vps_signed_out` cookie.** When the gateway sets this cookie on
+  sign-out, readable by the site, the next page the device opens clears
+  "Recently viewed" and the saved copies of pages that need sign-in.
+  Until then they are cleared only when a hospital computer or a card next
+  opens a page on that device, or when the saved copy is older than
+  `offline_days`.
+
+The site's Content Security Policy must allow its own service worker:
+`worker-src 'self'`. The service worker runs at `/sw.js`, which follows the
+site's access like the theme's other shared files. It handles requests to
+the site itself only and never `/admin`. A gated page still carries the
+gate's `Cache-Control: private, no-cache`; the service worker keeps its own
+copy, separate from the browser's cache, under the rules in `site.yaml`.
+
 ## Changing access later
 
 The author changes `site.yaml`, runs `make access` and `make check`, and
