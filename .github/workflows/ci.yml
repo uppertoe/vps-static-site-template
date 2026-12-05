@@ -2,9 +2,9 @@ name: CI
 on:
   push:
     branches: [main]
-    paths-ignore: ["docs/**", "README.md", "VENDOR.md"]
+    paths-ignore: ["docs/**", "template-docs/**", "README.md", "VENDOR.md"]
   pull_request:
-    paths-ignore: ["docs/**", "README.md", "VENDOR.md"]
+    paths-ignore: ["docs/**", "template-docs/**", "README.md", "VENDOR.md"]
 
 permissions: {}
 
