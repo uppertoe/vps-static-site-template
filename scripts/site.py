@@ -321,10 +321,13 @@ def check_brand_repo(site: dict) -> list[str]:
     gomod = GO_MOD.read_text(encoding="utf-8") if GO_MOD.is_file() else ""
     have = vendored_modules()
     for mod in dict.fromkeys([KIT_MODULE, module]):
-        if not re.search(rf"(?m)^\s*(require\s+)?{re.escape(mod)}\s+v\S+", gomod):
+        m = re.search(rf"(?m)^\s*(?:require\s+)?{re.escape(mod)}\s+(v\S+)", gomod)
+        if not m:
             p.append(f"go.mod does not require {mod}. {fetch}")
         elif mod not in have:
             p.append(f"_vendor/ holds no copy of {mod}. {fetch}")
+        elif have[mod] != m.group(1):
+            p.append(f"go.mod requires {mod} {m.group(1)}, but _vendor/ holds {have[mod]}. {fetch}")
     if p:
         return p
     packs = vendored_packs(module)
