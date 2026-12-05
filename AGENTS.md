@@ -59,7 +59,8 @@ The site as a whole is public or protected, and has one of these shapes:
 
 Either shape may also have signed_in sections. On a protected site, the
 build keeps them out of the search index, the sitemap and the feeds, which
-a hospital computer can fetch, so search there finds no signed_in page.
+a computer on the organisation's network can fetch, so search there finds
+no signed_in page.
 
 A protected site cannot have public sections, and the whole site cannot be
 emergency or signed_in. Access belongs to a whole folder directly under `content/`, and
@@ -72,14 +73,13 @@ Before you create a section, or when the author asks what access a section
 should have, ask the author these questions one at a time and wait for each
 answer. Do not answer them yourself from the content.
 
-1. Who will read this section? For example, families, colleagues at other
-   hospitals, department staff, or a named team.
+1. Who will read this section? For example, the public, colleagues at other
+   organisations, the organisation's staff, or a named team.
 2. Does the section describe how the department works internally: rosters,
    escalation steps, internal procedures, or how to reach particular
    people?
-3. Does it name staff, or give phone numbers, pager numbers, email
-   addresses or room locations that are not already published by the
-   hospital?
+3. Does it name staff, or give phone numbers, email addresses or room
+   locations that the organisation has not already published?
 4. Could anything in it identify a patient, even without a name, such as a
    case description, a photograph, or a rare combination of age, condition
    and date?
@@ -108,8 +108,8 @@ Ask about emergency access only when the author raises break-glass cards,
 or says that someone without an account must read a section in an
 emergency. Then ask these questions one at a time:
 
-1. Who will open the section with a card? For example, a locum anaesthetist
-   at night, or a nurse from another ward during a code.
+1. Who will open the section with a card? For example, relief staff at night,
+   or a colleague from another site during an emergency.
 2. Where will the cards be kept? A card can be lost or photographed, and
    whoever finds one can read every emergency section.
 3. Does the section hold anything that should be kept from anyone with a
@@ -192,8 +192,8 @@ the answer into `site.yaml`; then run `make access`.
 4. **Recently viewed.** "Should the home page and the phone menu list the
    pages a signed-in person opened recently on that device?" The default is
    yes (`recently_viewed: true`). The list is kept only on the device, only
-   for a person who signed in, and is cleared when a hospital computer or a
-   card opens a page on it.
+   for a person who signed in, and is cleared when the organisation's network
+   or a card opens a page on it.
 
 The layout is the Handbook layout in `layouts/`: the brand header band, the
 section menu beside every page, and on each page "On this page", previous
@@ -203,7 +203,7 @@ page, use the In short box:
 
 ```
 {{</* facts */>}}
-{{</* fact icon="clock" label="Food" */>}}A light meal up to six hours before{{</* /fact */>}}
+{{</* fact icon="clock" label="Open" */>}}8.30 am to 5 pm on weekdays{{</* /fact */>}}
 {{</* /facts */>}}
 ```
 
