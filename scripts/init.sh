@@ -26,7 +26,7 @@ cd "$(dirname "$0")/.."
 # The last steps, shared by a first run and a run after the checks failed.
 finish() {
   echo "Writing the settings that follow from site.yaml."
-  python3 scripts/site.py access
+  make -s access
   echo "Running the checks."
   if ! make check; then
     echo >&2
@@ -149,9 +149,10 @@ if [[ $yes -ne 1 ]]; then
   [[ "$ok" =~ ^[Yy] ]] || fail "nothing has been changed"
 fi
 
-# Files that belong to the template, not to a site.
-git rm -rq --ignore-unmatch testdata .github/workflows/template-selftest.yml
-rm -rf testdata .github/workflows/template-selftest.yml
+# Files that belong to the template, not to a site. A site runs the checks
+# that .site-tool pins rather than a copy of scripts/site.py.
+git rm -rq --ignore-unmatch testdata .github/workflows/template-selftest.yml scripts/site.py
+rm -rf testdata .github/workflows/template-selftest.yml scripts/site.py
 
 # The example sections, their menu entries and their editor collections.
 git rm -rq content/guidelines content/staff
