@@ -52,19 +52,21 @@ site's last build.
 ## What the server needs for this layout
 
 Three server changes support the Handbook layout. Until each is in place,
-the site still works, and the part that depends on it stays off.
+the site still works, and the part that depends on it stays off. The first
+two come with the gateway's guard catalogue from vps-scaffold-auth 8292e55
+onwards, in the server's `apps/auth/auth.caddy`.
 
 - **The `role_gate_person` guard.** A site with `signed_in` sections guards
   them with `import role_gate_person "<slug>" "user"`, which admits only a
-  person who has signed in, never a hospital network or a card. The guard
-  is not yet in the server's `apps/auth/auth.caddy`; it must be added there,
-  with its own security review, before a snippet that uses it is pasted, or
-  the route render fails.
+  person who has signed in, never a hospital network or a card. If the
+  server's catalogue is older than 8292e55, the route render fails on a
+  snippet that uses the guard, so update the catalogue before pasting it.
 - **The `X-Reader` header.** The service worker saves a page that needs
   sign-in only when the gate's response says who it admitted:
-  `X-Reader: person`, `network` or `card`, with no address. Until the gate
-  sends it, no page that needs sign-in is saved on any device, and
-  "Recently viewed" stays empty; public pages are still saved.
+  `X-Reader: person`, `network` or `card`, with no address. On a server
+  whose catalogue is older than 8292e55, the gate does not send the header,
+  so no page that needs sign-in is saved on any device and "Recently
+  viewed" stays empty. Public pages are saved either way.
 - **The `vps_signed_out` cookie.** When the gateway sets this cookie on
   sign-out, readable by the site, the next page the device opens clears
   "Recently viewed" and the saved copies of pages that need sign-in.

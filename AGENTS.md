@@ -35,16 +35,18 @@ The site as a whole is public or protected, and has one of these shapes:
   the site's User role. Search covers every page.
 - **Protected with emergency sections** (`access: protected`, some sections
   emergency): every page apart from the emergency sections needs the User
-  role. The build keeps protected sections out of the navigation on
-  emergency pages. Search covers every page but needs the User role, so it
-  finds nothing for a person using a card.
+  role. On an emergency page, the section menu lists each protected
+  section's landing page and none of its pages, and the leak check fails
+  the build if an emergency page links further into a protected section.
+  Search covers every page but needs the User role, so it finds nothing for
+  a person using a card.
 - **Public in full** (`access: public`, every section public): anyone can
   read every page.
 - **Public with sections that need sign-in** (`access: public`, some
   sections protected, signed_in or emergency): the build keeps each of those
-  sections out of the search index, the sitemap, the feeds and the
-  navigation that public pages show. Search on this shape covers the public
-  pages only.
+  sections out of the search index, the sitemap and the feeds, and the
+  section menu on a public page lists only their landing pages. Search on
+  this shape covers the public pages only.
 
 Either shape may also have signed_in sections. On a protected site, the
 build keeps them out of the search index, the sitemap and the feeds, which

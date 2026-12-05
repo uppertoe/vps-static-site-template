@@ -64,7 +64,7 @@ sections.
 | Protected in full | Every page needs the User role, and search covers every page. |
 | Protected with emergency sections | Every page apart from the emergency sections needs the User role. Emergency pages list no page inside a protected section, and search needs the User role, so it finds nothing for a person using a card. |
 | Public in full | Anyone can read every page. |
-| Public with sections that need sign-in | The build keeps those sections out of the search index, the sitemap, the feeds and the navigation that public pages show, and search covers the public pages only. |
+| Public with sections that need sign-in | The build keeps those sections out of the search index, the sitemap and the feeds, the section menu on a public page lists only their landing pages, and search covers the public pages only. |
 
 Either shape can also hold signed_in sections. On a protected site, the
 build keeps them out of the search index, the sitemap and the feeds,
