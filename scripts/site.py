@@ -301,8 +301,11 @@ def full_hidden_paths(site: dict) -> list[str]:
 
 def nav_hidden_paths(site: dict) -> list[str]:
     """On a protected site with emergency sections, the protected sections,
-    which a card cannot read: the cascade keeps them out of the navigation
-    only, because the search index and sitemap already need the User role."""
+    which a card cannot read. The cascade gives them only Hextra's sidebar
+    setting, because the search index and sitemap already need the User
+    role. The Handbook layout does not read that setting: its section menu
+    lists each section's landing page and the current section's pages, and
+    the leak check refuses any other link from an emergency page."""
     if site.get("access") == "protected" and paths_with(site, "emergency"):
         return paths_with(site, "protected")
     return []
@@ -349,16 +352,19 @@ def hugo_block(site: dict) -> str:
         BEGIN,
         "# The site's address and name come from site.yaml. On a public site with",
         "# protected sections, the cascade keeps each protected section out of the",
-        "# search index, the sitemap, the feeds, the site-wide page lists and the",
-        "# navigation that public pages show, and asks search engines not to index",
-        "# it. The server's Caddy rules decide who may read it.",
+        "# search index, the sitemap, the feeds and the site-wide page lists, and",
+        "# asks search engines not to index it. The server's Caddy rules decide who",
+        "# may read it.",
     ]
     if paths_with(site, "emergency"):
-        lines.append(
-            "# Emergency sections are kept out in the same way."
-            if site["access"] == "public"
-            else "# Here the cascade keeps each protected section out of emergency pages."
-        )
+        if site["access"] == "public":
+            lines.append("# Emergency sections are kept out in the same way.")
+        else:
+            lines += [
+                "# On an emergency page, the Handbook's section menu lists each protected",
+                "# section's landing page and none of its pages, and the leak check fails",
+                "# the build if an emergency page links further into a protected section.",
+            ]
     lines += [
         f"baseURL = {json.dumps(site_url(site))}",
         f"title = {json.dumps(site['title'])}",
@@ -370,8 +376,11 @@ def hugo_block(site: dict) -> str:
     if full or nav:
         lines.append("cascade = [")
         # The search index, the sitemap and the feeds of a protected site
-        # need the User role, which a card never holds, so only the
-        # navigation that each page carries leaves the protected sections out.
+        # need the User role, which a card never holds, so the protected
+        # sections get only Hextra's sidebar setting. The Handbook layout
+        # does not read it: layouts/_partials/hb/sections.html lists each
+        # section's landing page and the current section's pages, so an
+        # emergency page never lists a protected section's pages.
         for path in nav:
             lines.append(
                 "  { target = { path = " + json.dumps("/" + path) + " }, params = { sidebar = { exclude = true } } },"
@@ -1078,7 +1087,7 @@ def caddy_block(site: dict) -> str:
         for s in site["sections"]:
             if s["access"] == "signed_in":
                 lines.append(f"#   /{s['path']}/: {s['reason']}")
-        lines.append("# The role_gate_person guard must exist in apps/auth/auth.caddy first.")
+        lines.append("# role_gate_person needs the gateway catalogue from vps-scaffold-auth 8292e55 or later.")
     if site["cms"]:
         lines.append("# Saving through the content editor at /admin needs the site's role in the")
         lines.append("# CMS app, which the cms-auth broker checks.")
@@ -1198,9 +1207,9 @@ def cmd_snippet() -> int:
     out.append(f"{n}. Re-render and commit: bash scaffold/docker/render-caddy-routes.sh && git add -A")
     out.append("")
     if paths_with(site, "signed_in"):
-        out.append("   The site has signed_in sections, guarded by role_gate_person. That guard is")
-        out.append("   not yet in the server's apps/auth/auth.caddy; add it there, with its security")
-        out.append("   review, before pasting this block, or the render step will fail.")
+        out.append("   The site has signed_in sections, guarded by role_gate_person. The server's")
+        out.append("   apps/auth/auth.caddy needs the gateway catalogue from vps-scaffold-auth 8292e55")
+        out.append("   or later, or the render step will fail.")
         out.append("")
     gated = site["access"] == "protected" or is_mixed(site)
     emergency = paths_with(site, "emergency")
