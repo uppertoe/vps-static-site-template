@@ -1178,22 +1178,39 @@ def cmd_snippet() -> int:
     out.append(f"What the server owner adds for {site['title']} ({site_url(site)})")
     out.append("=" * 72)
     out.append("")
+    out.append("Run every command below from the root of the server repository.")
+    out.append("")
+    out.append("If the server has no apps/orchestrator/orchestrator.caddy yet, the site builder is")
+    out.append("still switched off. Switch it on with this site, as apps/orchestrator/README.md")
+    out.append("describes. The site block below imports error_pages, which that file defines,")
+    out.append("and Caddy will not start without it.")
+    out.append("")
     out.append("1. apps/orchestrator/sites.yaml, under 'sites:'")
     out.append("")
     out.append(sites_yaml_entry(site))
-    out.append(f"2. The orchestrator's secrets: {secret_env(site)}=<openssl rand -hex 32>")
+    out.append("   The auth block lets the site builder read a private repository with the")
+    out.append("   server's SITES_GIT_TOKEN (apps/orchestrator/README.md says how to create and")
+    out.append("   store it). If the repository is public, leave the auth block out.")
     out.append("")
-    out.append(f"3. A webhook on github.com/{site['repo']} (Settings, Webhooks, Add webhook):")
-    out.append(f"   Payload URL   https://hooks.{d}/webhook/{slug}")
-    out.append("   Content type  application/json")
-    out.append(f"   Secret        the value of {secret_env(site)}")
-    out.append("   Events        Just the push event")
+    out.append(f"2. The webhook on github.com/{site['repo']}. This generates the secret, stores it")
+    out.append("   encrypted for the site builder and registers the webhook (push events only),")
+    out.append("   without showing the secret. It needs the GitHub CLI, signed in with admin")
+    out.append("   access to the site's repository.")
     out.append("")
-    out.append("4. apps/orchestrator/orchestrator.caddy, a new site block")
+    out.append('   secret="$(openssl rand -hex 32)"')
+    out.append(f"   printf '%s' \"$secret\" | bash scripts/set-app-secret.sh orchestrator {secret_env(site)}")
+    out.append("   printf '%s' \"$secret\" | python3 -c 'import json, sys; print(json.dumps({\"name\": \"web\", "
+               "\"active\": True, \"events\": [\"push\"], \"config\": {\"url\": "
+               f"\"https://hooks.{d}/webhook/{slug}\", \"content_type\": \"json\", "
+               "\"secret\": sys.stdin.read()}}))' \\")
+    out.append(f"     | gh api repos/{site['repo']}/hooks --input - >/dev/null")
+    out.append("   unset secret")
+    out.append("")
+    out.append("3. apps/orchestrator/orchestrator.caddy, a new site block at the end")
     out.append("")
     out.append(caddy_block(site))
     if site["cms"]:
-        out.append("5. The content editor, in the cms-auth broker's settings and route:")
+        out.append("4. The content editor, in the cms-auth broker's settings and route:")
         out.append(f"   ALLOWED_REPOS    add {site['repo']}")
         out.append(f"   ALLOWED_ORIGINS  add {site_url(site).rstrip('/')}")
         out.append(f"   REPO_ROLES       add {site['repo']}={slug}")
@@ -1201,15 +1218,24 @@ def cmd_snippet() -> int:
         out.append(f'                    {slug} "{site["title"]} editor"')
         out.append(f"   and the cms-auth GitHub App is installed on {site['repo']}.")
         out.append("")
-        n = 6
-    else:
         n = 5
-    out.append(f"{n}. Re-render and commit: bash scaffold/docker/render-caddy-routes.sh && git add -A")
+    else:
+        n = 4
+    paths = "apps/orchestrator secrets/apps/orchestrator .generated"
+    if site["cms"]:
+        paths += " apps/cms-auth"
+    out.append(f"{n}. Re-render the routes, check that Caddy accepts them (Docker needed), and commit:")
+    out.append("   bash scaffold/docker/render-caddy-routes.sh")
+    out.append("   bash scaffold/scripts/server/check-caddy-adapt.sh")
+    out.append(f"   git add {paths}")
+    out.append("   Add docker-compose.yml too when this switches the site builder on, and any other")
+    out.append("   settings file the steps above changed; git status lists them.")
+    out.append(f"   Point DNS for {site['host']}.{d} at the server before the deploy.")
     out.append("")
     if paths_with(site, "signed_in"):
         out.append("   The site has signed_in sections, guarded by role_gate_person. The server's")
         out.append("   apps/auth/auth.caddy needs the gateway catalogue from vps-scaffold-auth 8292e55")
-        out.append("   or later, or the render step will fail.")
+        out.append("   or later; with an older one, check-caddy-adapt.sh fails and Caddy would not start.")
         out.append("")
     gated = site["access"] == "protected" or is_mixed(site)
     emergency = paths_with(site, "emergency")
