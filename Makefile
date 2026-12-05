@@ -39,6 +39,9 @@ brands:
 hugo-version:
 	@want="$$(tr -d '[:space:]' < .hugo-version)"; \
 	have="$$($(HUGO) version 2>/dev/null | sed -n 's/^hugo v\([0-9.]*\).*/\1/p')"; \
-	if [ -z "$$have" ]; then echo "Hugo is not installed. Install the extended edition, version $$want." >&2; exit 1; fi; \
-	if [ "$$have" != "$$want" ]; then echo "Hugo $$have is installed, but the server builds with $$want. The preview may differ from the live site." >&2; fi; \
-	if ! $(HUGO) version | grep -q extended; then echo "Hugo is installed without the extended edition, which the theme needs." >&2; exit 1; fi
+	hint="Install the extended edition of Hugo $$want from https://github.com/gohugoio/hugo/releases/tag/v$$want (on a Mac, the hugo_extended_$${want}_darwin-universal download; Homebrew installs whichever version is newest), or run make with HUGO=/path/to/hugo."; \
+	if [ -z "$$have" ]; then echo "Hugo is not installed. $$hint" >&2; exit 1; fi; \
+	if ! $(HUGO) version | grep -q extended; then echo "Hugo $$have is installed without the extended edition, which the theme needs. $$hint" >&2; exit 1; fi; \
+	older="$$(printf '%s\n%s\n' "$$have" "$$want" | awk -F. '{ printf "%05d%05d%05d %s\n", $$1, $$2, $$3, $$0 }' | sort | head -n1 | cut -d' ' -f2)"; \
+	if [ "$$have" != "$$want" ] && [ "$$older" = "$$have" ]; then echo "Hugo $$have is older than $$want, which the server builds with, and an older Hugo fails on the theme with errors that look like template faults, so do not edit the layouts to fix them. $$hint" >&2; exit 1; fi; \
+	if [ "$$have" != "$$want" ]; then echo "Hugo $$have is installed, but the server builds with $$want. The preview may differ from the live site." >&2; fi

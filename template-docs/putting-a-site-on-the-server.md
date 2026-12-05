@@ -27,14 +27,19 @@ adds for the site, numbered in the order the owner applies it:
 
 1. the site's entry in the site builder's list of sites, naming the
    repository, the branch and the folder it publishes to;
-2. a new webhook secret for the site, which the server holds encrypted;
-3. the webhook to add on the site's GitHub repository, which sends only
-   push events;
-4. the site's block of Caddy routes;
-5. when the site uses the content editor, the repository, address and role
+2. one command that generates the site's webhook secret, stores it
+   encrypted on the server and registers the webhook on the site's GitHub
+   repository, without showing the secret;
+3. the site's block of Caddy routes;
+4. when the site uses the content editor, the repository, address and role
    to add to the editor's settings;
-6. the command that re-renders the server's routes;
-7. the roles and cards to give out on the gateway's admin pages.
+5. the commands that re-render the server's routes, check that Caddy
+   accepts them, and commit the change;
+6. the roles and cards to give out on the gateway's admin pages.
+
+A server made from the server template ships the site builder switched off,
+and the snippet says to switch it on with the first site. The site builder's
+routes define the error pages that every site block uses.
 
 The server owner pastes the snippet into the server repository, reviews the
 change through a pull request, and the server deploys it. The snippet
@@ -79,8 +84,8 @@ The template is shaped to suit the builder. The site builder runs no build
 commands of the site's own and does not fetch Hugo modules, so the template
 keeps its theme and its brand packs inside the repository. The builder runs
 the version of Hugo named in the server's settings, and the template's
-`.hugo-version` file must match it; `make serve` warns when the author's
-copy of Hugo differs.
+`.hugo-version` file must match it. `make` refuses an older Hugo, which
+fails on the theme, and warns about a newer one.
 
 The site builder does not run the leak checks. They run in the site's
 continuous integration, so the author keeps the branch green before relying
@@ -94,8 +99,8 @@ it stays off.
 
 - **The guard for signed_in sections.** The snippet guards a signed_in
   section with the gateway's person-only guard. The server's routes must
-  provide that guard before a snippet that uses it is pasted, or the
-  render step fails.
+  provide that guard before a snippet that uses it is pasted, or Caddy
+  refuses the routes and the server's Caddy check fails.
 - **The reader header.** The gateway's guards tell the browser which kind
   of reader they admitted: a person, a network or a card. The site saves a
   page that needs sign-in only when the header is present, so without it

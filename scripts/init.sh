@@ -10,6 +10,11 @@
 # home page; removes the files that belong only to the template; and runs
 # make check. It changes nothing outside this folder.
 #
+# It checks the tools first (Hugo at the version in .hugo-version, Python 3
+# with PyYAML) and changes nothing until they are right. If the checks at the
+# end fail, fix what they report and run it again: it then skips the setup it
+# has already done and runs only the remaining steps.
+#
 # For CI and scripted use, every answer can be given as a flag:
 #   scripts/init.sh --slug rota-guide --host rota --title "Rota guide" \
 #     --domain example.org --owner example-org --repo rota-guide \
@@ -18,9 +23,41 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-if [[ ! -f site.yaml ]] || ! grep -q '^slug: example-site$' site.yaml; then
-  echo "init.sh: this copy has already been set up (site.yaml no longer names example-site)." >&2
+# The last steps, shared by a first run and a run after the checks failed.
+finish() {
+  echo "Writing the settings that follow from site.yaml."
+  python3 scripts/site.py access
+  echo "Running the checks."
+  if ! make check; then
+    echo >&2
+    echo "init.sh: the site is set up, but make check failed. Fix what it reports," >&2
+    echo "then run scripts/init.sh again to finish." >&2
+    exit 1
+  fi
+  rm -- "$0"
+  echo
+  echo "The site is set up. Commit the result, then open the repository with your"
+  echo "assistant, which follows AGENTS.md, and describe the sections you want."
+  echo "Preview it with: make serve"
+}
+
+# Hugo and PyYAML, before anything is changed.
+preflight() {
+  make -s hugo-version || exit 1
+  python3 -c 'import yaml' 2>/dev/null \
+    || { echo "init.sh: Python 3 with PyYAML is needed: python3 -m pip install pyyaml" >&2; exit 1; }
+}
+
+if [[ ! -f site.yaml ]]; then
+  echo "init.sh: site.yaml is missing; run this from a copy of the template." >&2
   exit 1
+fi
+if ! grep -q '^slug: example-site$' site.yaml; then
+  # site.yaml has been written by an earlier run, whose checks failed.
+  echo "init.sh: site.yaml is already set up; running the remaining steps."
+  preflight
+  finish
+  exit 0
 fi
 
 slug="" host="" title="" domain="" owner="" repo="" codeowner="" access="" cms="" yes=0
@@ -95,6 +132,8 @@ if command -v gh >/dev/null 2>&1; then
 fi
 case "$access" in public|protected) ;; *) fail "the access must be public or protected" ;; esac
 case "$(lc "$cms")" in yes|y|true) cms=true ;; no|n|false) cms=false ;; *) fail "answer yes or no for the content editor" ;; esac
+
+preflight
 
 if [[ $yes -ne 1 ]]; then
   echo
@@ -215,13 +254,4 @@ perl -pi -e 's/^# Starter site$/# $ENV{TITLE}/' README.md
 # The template's approver is replaced by yours, in CODEOWNERS only.
 CODEOWNER="$codeowner" perl -pi -e 's{\@uppertoe\b}{\@$ENV{CODEOWNER}}g' .github/CODEOWNERS
 
-echo "Writing the settings that follow from site.yaml."
-python3 scripts/site.py access
-echo "Running the checks."
-make check
-
-rm -- "$0"
-echo
-echo "The site is set up. Commit the result, then open the repository with your"
-echo "assistant, which follows AGENTS.md, and describe the sections you want."
-echo "Preview it with: make serve"
+finish
