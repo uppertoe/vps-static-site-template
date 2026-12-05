@@ -189,8 +189,12 @@ domain: $domain
 # The site's name as readers see it, in the header and the browser tab.
 title: "$title"
 
-# The organisation's brand pack: neutral, rch or mch. AGENTS.md asks which.
-brand: neutral
+# The organisation's brand pack: name is the pack, and module is the Go
+# module that holds it. AGENTS.md asks which. Run make access and make
+# brands after a change.
+brand:
+  name: neutral
+  module: github.com/uppertoe/vps-site-brands
 
 # The GitHub repository that holds this site, as owner/name.
 repo: $owner/$repo

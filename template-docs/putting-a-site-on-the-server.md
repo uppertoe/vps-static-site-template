@@ -82,7 +82,8 @@ the server. Its status page shows each site's last build.
 
 The template is shaped to suit the builder. The site builder runs no build
 commands of the site's own and does not fetch Hugo modules, so the template
-keeps its theme and its brand packs inside the repository. The builder runs
+keeps its theme and its brand pack inside the repository. A pack from a
+private repository therefore needs no access from the server. The builder runs
 the version of Hugo named in the server's settings, and the template's
 `.hugo-version` file must match it. `make` refuses an older Hugo, which
 fails on the theme, and warns about a newer one.

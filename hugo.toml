@@ -35,15 +35,20 @@ locale = "en-AU"
 
 theme = "hextra"
 
-# The brand packs come from the vps-site-brands repository as a Hugo module,
-# vendored under _vendor/ so that the build server needs neither Go nor the
-# network. site.yaml's `brand` picks the pack. Renovate updates go.mod; then
-# run `make brands` to refresh _vendor/.
+# The brand pack comes from a Hugo module, vendored under _vendor/ so that
+# the build server needs neither Go, the network nor access to the pack's
+# repository. vps-site-brands holds the fonts, the status colours and the
+# kit's packs; an organisation's own pack comes from its own module, which
+# `make access` imports below when site.yaml's `brand` names it. Renovate
+# updates go.mod; then run `make brands` to refresh _vendor/.
 [module]
   [[module.imports]]
     path = "hextra"
   [[module.imports]]
     path = "github.com/uppertoe/vps-site-brands"
+  # >>> the brand pack's module, written from site.yaml by `make access`
+  # The pack comes from github.com/uppertoe/vps-site-brands, imported above.
+  # <<< end of the brand pack's module
 
 [frontmatter]
   lastmod = [":git", "lastmod", "date", "publishDate"]

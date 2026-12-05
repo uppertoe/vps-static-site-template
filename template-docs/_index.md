@@ -42,7 +42,7 @@ at `/admin`, and who may do it.
 [Offline saving and recently viewed](offline-and-recently-viewed.md) covers
 what a phone or computer keeps, for whom, and for how long.
 [The Handbook design](the-handbook-design.md) describes the layout and the
-brand packs it takes from the shared brands repository.
+brand pack it names, from the kit or from an organisation's own repository.
 
 ## Decisions still open
 

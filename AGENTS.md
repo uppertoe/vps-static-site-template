@@ -175,10 +175,17 @@ These settings in `site.yaml` are the author's to choose. Ask about each one
 at a time, when the site is set up or when the author raises it, and write
 the answer into `site.yaml`; then run `make access`.
 
-1. **Brand.** "Which organisation's look should the site have: RCH, MCH, or
-   a plain one?" Set `brand` to `rch`, `mch` or `neutral`. The packs come
-   from the vps-site-brands repository; never copy an organisation's logo
-   or colours into this repository.
+1. **Brand.** "Does your organisation have its own brand pack, and if so,
+   what is the pack's name and which repository holds it?" Set `brand` to
+   the pack's `name` and the Go `module` that holds it, such as
+   `name: acme` and `module: github.com/your-org/site-brand`. Without one,
+   keep `name: neutral` and `module: github.com/uppertoe/vps-site-brands`.
+   Then run `make access` and `make brands`, and commit `go.mod`, `go.sum`,
+   `hugo.toml` and `_vendor/`. If `make brands` cannot read a private pack
+   repository, ask the author to run `gh auth setup-git` and try again.
+   Never copy an organisation's logo or colours into this repository; a new
+   pack belongs in a repository of its own, as `CONTRACT.md` in
+   vps-site-brands describes.
 2. **Saving pages for offline use.** "Should a phone or computer that has
    opened a page keep a copy, so that the page still opens without a
    connection?" The default is yes (`offline: true`). A page that needs
@@ -271,7 +278,7 @@ tell the author that the server owner needs to apply the change, and that
 - The generated blocks at the top of `hugo.toml` and
   `static/admin/config.yml`, and `data/site.json`. Run `make access`
   instead.
-- `_vendor/`, the brand packs, which change only with `make brands`.
+- `_vendor/`, the brand pack modules, which change only with `make brands`.
 - `themes/hextra/`, `assets/js/flexsearch.bundle.min.js` and the vendored
   files in `static/admin/`, which change only with their `VENDOR.md` entry.
 - `.hugo-version`, which must match the server's Hugo.

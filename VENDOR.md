@@ -52,7 +52,8 @@ template's weekly self-test fails when the two differ.
 
 `_vendor/github.com/uppertoe/vps-site-brands/` is the vps-site-brands
 repository at the version in `go.mod`, copied by `make brands`. It holds
-the brand packs (colours, logos, the header pattern) and the self-hosted
-fonts, which that repository's own VENDOR.md lists. Never edit it here:
-change the brands repository, tag a release, and let Renovate update
-`go.mod`, then run `make brands`.
+the kit's brand packs, the status colours and the self-hosted fonts, which
+that repository's own VENDOR.md lists. When `site.yaml` names an
+organisation's own pack, `_vendor/` also holds that pack's module, at the
+version in `go.mod`. Never edit either here: change the pack's repository,
+tag a release, and let Renovate update `go.mod`, then run `make brands`.

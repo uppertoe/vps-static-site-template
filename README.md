@@ -36,8 +36,9 @@ assistant goes through them with you.
 - **The Handbook layout, in the organisation's brand.** A header band in the
   brand's colours, the section menu beside every page with each section's
   access, an In short box, "On this page", search as you type, and a phone
-  menu. `brand: rch` or `brand: mch` in `site.yaml` picks the brand pack from
-  the shared vps-site-brands repository.
+  menu. `brand` in `site.yaml` names the pack and the module that holds it:
+  the kit's neutral pack, or an organisation's own pack from its own
+  repository.
 - **Pages that open without a connection.** A phone or computer keeps a copy
   of the pages it has opened, as `site.yaml` allows; a page that needs
   sign-in is kept only for a person who signed in or for the organisation's
@@ -83,7 +84,7 @@ You need Git, Hugo (the extended edition, at the version in
 | `static/admin/` | The content editor and its collections. |
 | `layouts/` | The Handbook layout, which replaces the theme's page templates, and the service worker. |
 | `assets/css/handbook.css`, `assets/js/handbook.js` | The layout's style sheet and script. |
-| `_vendor/` | The brand packs, vendored by `make brands`. Never edited. |
+| `_vendor/` | The brand pack modules, vendored by `make brands`. Never edited. |
 | `data/site.json` | Generated from `site.yaml` by `make access`. |
 | `themes/hextra/` | The theme, vendored. Never edited. |
 | `scripts/site.py` | The checks and the generated settings. |
