@@ -48,6 +48,10 @@ The colours that mark importance and danger are not part of any pack. They
 are the same in every pack, so that no organisation's palette can make an
 emergency look routine.
 
+A pack may ship its own fonts. The site publishes each from its own
+address under `/brands/`, with the font's licence beside it, so a page
+never fetches a font from another site.
+
 An author never copies an organisation's logo or colours into a site. The
 site takes the pack's module as a Hugo module, kept inside the repository
 by `make brands`, and `make check` stops with the command to run when the

@@ -347,6 +347,7 @@ def check_brand_repo(site: dict) -> list[str]:
     for f in PACK_FILES:
         if not (VENDOR / module / "brands" / name / f).is_file():
             p.append(f"_vendor/{module}/brands/{name}/{f} is missing. The pack does not meet the brand pack contract; {fetch}")
+    p.extend(check_pack_fonts(module, name))
     if module != KIT_MODULE:
         if name in vendored_packs(KIT_MODULE):
             p.append(
@@ -362,6 +363,32 @@ def check_brand_repo(site: dict) -> list[str]:
     hugo = HUGO_TOML.read_text(encoding="utf-8") if HUGO_TOML.exists() else ""
     if module == KIT_MODULE and not re.search(rf'(?m)^\s*path\s*=\s*"{re.escape(KIT_MODULE)}"', hugo):
         p.append(f"hugo.toml no longer imports {KIT_MODULE}. Restore its [[module.imports]] entry under [module].")
+    return p
+
+
+def check_pack_fonts(module: str, name: str) -> list[str]:
+    """A pack may ship its own fonts, which the site publishes from its own
+    address. Its brand.css may name only WOFF2 files in the pack's own
+    fonts/ folder, and only from @font-face rules, so that no font loads
+    from another site. The pack's own contract test checks the rest."""
+    pack = VENDOR / module / "brands" / name
+    css_file = pack / "brand.css"
+    if not css_file.is_file():
+        return []
+    fix = "The pack does not meet the brand pack contract; fix it in the pack's own repository and release it."
+    css = re.sub(r"/\*.*?\*/", "", css_file.read_text(encoding="utf-8"), flags=re.S)
+    css = css.replace('@import url("../fonts/fonts.css");', "")
+    face_re = re.compile(r"@font-face\s*\{([^}]*)\}")
+    p = []
+    if "url(" in face_re.sub("", css):
+        p.append(f"{module}: brands/{name}/brand.css holds url(…) outside an @font-face rule. {fix}")
+    for face in face_re.findall(css):
+        for url in re.findall(r"url\(\s*[\"']?([^\"')]*)[\"']?\s*\)", face):
+            if not re.fullmatch(r"fonts/[A-Za-z0-9][A-Za-z0-9._-]*\.woff2", url) or not (pack / url).is_file():
+                p.append(
+                    f"{module}: brands/{name}/brand.css names the font {url}, which is not a .woff2 file "
+                    f"in the pack's own fonts/ folder. {fix}"
+                )
     return p
 
 
