@@ -18,12 +18,12 @@ The department's rosters, for staff who have signed in.
 MD
 cat > content/rosters/december/index.md <<'MD'
 ---
-title: Theatre roster for December
+title: Roster for December
 weight: 1
 ---
 
-The second consultant on the emergency list swaps to the cardiac theatre
-on the last Friday of the month, when the regular consultant is on leave.
+The second manager on the weekend roster swaps to the north office on the
+last Friday of the month, when the regular manager is on leave.
 MD
 
 perl -0pi -e 's/(    reason: Internal procedures and contact numbers that only department staff need\.\n)/$1  - path: rosters\n    access: signed_in\n    reason: Staff rosters, which only a person who has signed in may read, even on the organisation\x27s network.\n/' site.yaml

@@ -30,7 +30,7 @@ branch: main
 #   public     anyone, apart from the sections below marked protected or
 #              emergency
 #   protected  only the site's User role, apart from emergency sections
-# The gateway gives the User role to people and to hospital networks.
+# The gateway gives the User role to people and to the organisation's network.
 access: public
 
 # Every folder directly under content/ is listed here once, with its access
@@ -51,7 +51,7 @@ access: public
 sections:
   - path: guidelines
     access: public
-    reason: Published guidance that the department shares with families and other hospitals.
+    reason: Published guidance that the organisation shares with the public and with colleagues at other organisations.
   - path: staff
     access: protected
     reason: Internal procedures and contact numbers that only department staff need.
@@ -65,15 +65,15 @@ sections:
 
 # Saving pages for offline use. When true, a device keeps a copy of each
 # page it has opened, so the page still opens without a connection. A page
-# that needs sign-in is kept only for a person who signed in or a hospital
-# network, never for an Emergency access card, and is shown for
+# that needs sign-in is kept only for a person who signed in or the
+# organisation's network, never for an Emergency access card, and is shown for
 # offline_days after it was saved.
 offline: true
 offline_days: 30
 
 # A "Recently viewed" list on the home page and in the phone menu, kept on
-# the device for a person who has signed in. It is never kept for a
-# hospital network or a card.
+# the device for a person who has signed in. It is never kept for the
+# organisation's network or a card.
 recently_viewed: true
 
 # The content editor at /admin, which lets people edit pages in the browser

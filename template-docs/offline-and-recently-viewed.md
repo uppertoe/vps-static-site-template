@@ -5,8 +5,8 @@ weight: 5
 lastmod: 2026-12-05
 ---
 
-Clinicians often need a page where the signal is poor, such as in a lift,
-a basement theatre or a ward with weak Wi-Fi. A site made from the template
+Staff often need a page where the signal is poor, such as in a lift, a
+basement or a building with weak Wi-Fi. A site made from the template
 can therefore keep a copy of each page that a device has opened, so that the
 page still opens without a connection. A small script in the browser, called
 a service worker, does the saving. It handles requests to the site itself
@@ -36,11 +36,11 @@ two of them.
 | Reader | Pages that need sign-in saved | Recently viewed |
 |---|---|---|
 | A person who signed in | Yes | Recorded |
-| A hospital network | Yes | Not recorded, and the list is cleared |
+| The organisation's network | Yes | Not recorded, and the list is cleared |
 | An Emergency access card | Never | Not recorded, and the list is cleared |
 | No reader named by the gateway | Never | Not recorded |
 
-When a hospital network or a card opens a page that needs sign-in, the
+When the organisation's network or a card opens a page that needs sign-in, the
 site also discards the saved copies of every such page on that
 device, because someone other than the signed-in person is now using it.
 
@@ -61,8 +61,8 @@ cleared in four ways.
 
 - When a person signs out, the gateway leaves a sign-out mark, and the next
   page the device opens clears both.
-- When a hospital network or a card opens a page on the device, the site
-  clears both.
+- When the organisation's network or a card opens a page on the device, the
+  site clears both.
 - When a saved copy is older than `offline_days`, the device discards it
   instead of showing it.
 - When the site turns offline saving off, the device removes every copy.

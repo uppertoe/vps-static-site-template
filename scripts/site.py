@@ -25,8 +25,8 @@ than the one after it:
     protected  the site's User role only; a card made for the card role
                never reaches it
     signed_in  a person who has signed in and holds the site's User role;
-               a hospital network that holds the role does not open it, and
-               neither does a card
+               the organisation's network does not open it, even when the
+               network holds the role, and neither does a card
 
 A page may show only what every one of its own readers may read, so the
 leak check looks for each page in every file that wider readers can fetch.
@@ -293,7 +293,7 @@ def full_hidden_paths(site: dict) -> list[str]:
     sitemap, the feeds, the page lists and the navigation that wider readers
     see. On a public site, every section that needs sign-in. On a protected
     site, the signed_in sections, because the search index and the sitemap
-    of a protected site are read by hospital networks too."""
+    of a protected site are read by the organisation's network too."""
     if site.get("access") == "public":
         return [s["path"] for s in site.get("sections", []) if s.get("access") != "public"]
     return paths_with(site, "signed_in")
@@ -371,7 +371,7 @@ def hugo_block(site: dict) -> str:
     ]
     full, nav = full_hidden_paths(site), nav_hidden_paths(site)
     if paths_with(site, "signed_in"):
-        lines.append("# Signed_in sections are kept out of everything that a hospital network")
+        lines.append("# Signed_in sections are kept out of everything that the organisation's network")
         lines.append("# or a card can fetch, on a protected site as on a public one.")
     if full or nav:
         lines.append("cascade = [")
@@ -905,7 +905,7 @@ LEAK_TEXT = {
         "Remove the link or text, or link only to the section's landing page, such as /{door}/.",
     ),
     2: (
-        "These files show signed_in pages to readers who have not signed in, such as a hospital network:",
+        "These files show signed_in pages to readers who have not signed in, such as the organisation's network:",
         "Remove the link or text, or link only to the section's landing page, such as /{door}/.",
     ),
     "loads": (
@@ -931,7 +931,7 @@ def cmd_leaks(build: Path) -> int:
     # too, for images taken from static/images/.
     shared_images = site["access"] == "protected" and bool(paths_with(site, "emergency"))
     # Pages in signed_in sections must also be absent from what the User
-    # role alone (a hospital network) can fetch.
+    # role alone (the organisation's network) can fetch.
     person_only = bool(paths_with(site, "signed_in"))
     files: dict[int, list] = {0: [], 1: [], 2: [], 3: []}
     for f in sorted(build.rglob("*")):
@@ -1083,7 +1083,7 @@ def caddy_block(site: dict) -> str:
         lines.append("# The whole site is public.")
     if signed_in:
         lines.append("# These sections need a person who has signed in with the site's User role;")
-        lines.append("# a hospital network that holds the role does not open them:")
+        lines.append("# the organisation's network does not open them, even when the network holds the role:")
         for s in site["sections"]:
             if s["access"] == "signed_in":
                 lines.append(f"#   /{s['path']}/: {s['reason']}")

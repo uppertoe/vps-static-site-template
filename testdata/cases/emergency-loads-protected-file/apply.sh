@@ -3,4 +3,4 @@
 # cannot load.
 bash testdata/add-emergency-section.sh
 cp static/images/logo.svg content/staff/floor-plan.svg
-printf '\n![The floor plan of the theatre suite.](/staff/floor-plan.svg)\n' >> content/handbook/malignant-hyperthermia/index.md
+printf '\n![The floor plan of the building.](/staff/floor-plan.svg)\n' >> content/handbook/fire-evacuation/index.md

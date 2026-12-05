@@ -9,20 +9,20 @@ with its access. AGENTS.md explains how to decide that access.
 A page is a folder holding `index.md`, with any images beside it:
 
 ```
-content/guidelines/fasting/
+content/guidelines/parking/
   index.md
-  clear-fluids.jpg
+  car-park-entrance.jpg
 ```
 
 `index.md` starts with its front matter:
 
 ```markdown
 ---
-title: Fasting before an anaesthetic
+title: Parking and getting here
 weight: 1
 ---
 
-Your child can eat a light meal up to six hours before the anaesthetic.
+Visitors can park in the basement car park from 7 am to 7 pm.
 ```
 
 - `title` is shown at the top of the page, in the browser tab and in the
@@ -32,7 +32,7 @@ Your child can eat a light meal up to six hours before the anaesthetic.
 - `linkTitle` is an optional shorter title for the navigation.
 
 The page's address follows its folder: the page above is served at
-`/guidelines/fasting/`.
+`/guidelines/parking/`.
 
 ## A section
 
@@ -45,8 +45,8 @@ title: Guidelines
 weight: 1
 ---
 
-The department publishes these guidelines for families and for colleagues
-at other hospitals.
+The organisation publishes these guidelines for the public and for
+colleagues at other organisations.
 ```
 
 Add the section to `site.yaml` with its access and reason, add its
@@ -59,7 +59,7 @@ there. Then run `make access` and `make check`.
 Put an image in the page's folder and refer to it by its file name:
 
 ```markdown
-![Clear fluids include water and apple juice.](clear-fluids.jpg)
+![The car park entrance is on Smith Street.](car-park-entrance.jpg)
 ```
 
 The build resizes the image and converts it to WebP. The text in the square
@@ -72,7 +72,7 @@ an image that some of its readers cannot open.
 
 ## Links
 
-- Link to another page by its address: `[the fasting guideline](/guidelines/fasting/)`.
+- Link to another page by its address: `[the parking guide](/guidelines/parking/)`.
 - A public page may link to the landing page of a protected or emergency
   section (such as `/staff/`) but never to a page inside it.
 - An emergency page may link to a protected section's landing page, but
@@ -89,8 +89,7 @@ Markdown:
 
 ```markdown
 {{< callout type="warning" >}}
-  If your child is unwell on the day, call the day surgery unit before you
-  leave home.
+  If the car park is full, use the street parking on Smith Street.
 {{< /callout >}}
 ```
 

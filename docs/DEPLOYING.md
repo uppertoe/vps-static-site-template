@@ -80,8 +80,8 @@ onwards, in the server's `apps/auth/auth.caddy`.
 - **The `vps_signed_out` cookie.** When the gateway sets this cookie on
   sign-out, readable by the site, the next page the device opens clears
   "Recently viewed" and the saved copies of pages that need sign-in.
-  Until then they are cleared only when a hospital computer or a card next
-  opens a page on that device, or when the saved copy is older than
+  Until then they are cleared only when the organisation's network or a card
+  next opens a page on that device, or when the saved copy is older than
   `offline_days`.
 
 The site's Content Security Policy must allow its own service worker:

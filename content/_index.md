@@ -1,4 +1,4 @@
 ---
 title: Example site
-description: Guidance for families and colleagues, with a section for department staff.
+description: Guidance for the public and for colleagues, with a section for department staff.
 ---
