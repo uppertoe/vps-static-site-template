@@ -15,28 +15,27 @@ cannot be taken back. When you are unsure, choose the narrower option.
   list its pages.
 - A **protected** site needs the site's User role on every page.
 
-The server owner decides who holds the User role. It is often given to
-everyone with a hospital email address, which is thousands of people rather
-than the department alone, so tell the server owner who the site is for.
+The server owner decides who holds the User role. The role is often given
+to everyone with the organisation's email address, which can be far more
+people than your own team, so tell the server owner who the site is for.
 
-Recommended: protected, unless the site is written for families or for
-colleagues outside the hospital.
+Recommended: protected, unless the site is written for the public or for
+colleagues outside the organisation.
 
-## 2. Decide whether the hospital network may open staff sections without sign-in
+## 2. Decide whether the organisation's network may open staff sections without sign-in
 
 This decision is hard to undo.
 
 - A **protected** section opens without sign-in on any device connected to
-  the hospital network. That includes visitors' and patients' phones on the
-  guest Wi-Fi, because the guest network reaches the site from the same
-  address as the hospital's own computers.
+  the organisation's network. If the guest network reaches the site from the
+  same address as the organisation's own computers, visitors' phones on the
+  guest Wi-Fi can open the section too.
 - A **signed-in** section asks every reader to sign in as themselves, even on
-  a hospital computer.
+  a computer on the organisation's network.
 
-Rosters, phone and pager numbers, escalation steps and anything about named
+Rosters, phone numbers, escalation steps and anything about named
 colleagues belong in a signed-in section. Use a protected section only for
-material that you would be comfortable for a family in the waiting room to
-read.
+material that you would be comfortable for a visitor in reception to read.
 
 Recommended: signed in.
 
@@ -51,8 +50,8 @@ stops, and the server owner decides how the site can go ahead.
 
 ## 4. Decide whether anyone needs emergency access without an account
 
-A break-glass card lets someone without an account, such as a locum at
-night, open the site's emergency sections by scanning a QR code. An
+A break-glass card lets someone without an account, such as relief staff
+at night, open the site's emergency sections by scanning a QR code. An
 Emergency access card opens the emergency sections and nothing else, and no
 card opens a signed-in section. Whoever holds a card can read everything it
 opens, so a card that is lost or photographed works for the finder until
@@ -75,8 +74,8 @@ or that should never stay on a device.
 ## 6. Decide whether to show recently viewed pages
 
 The home page and the phone menu can list the pages that a signed-in person
-opened recently on that device. The list stays on the device, and it is
-never kept for the hospital network or a card.
+opened recently on that device. The list stays on the device, and the site
+never keeps one for the organisation's network or a card.
 
 Recommended: on.
 

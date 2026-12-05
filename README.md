@@ -21,8 +21,8 @@ assistant goes through them with you.
   public or protected, which sections need sign-in, and why. The server
   owner turns it into the server's rules with `make snippet`.
 - **Sections for people who have signed in.** A `signed_in` section needs
-  a person's own sign-in, even on the hospital network, which the server
-  may let into `protected` sections.
+  a person's own sign-in, even on a computer on the organisation's network,
+  which the server lets into `protected` sections.
 - **Emergency sections for break-glass cards.** Staff with the site's User
   role and anyone with an Emergency access card can read an `emergency`
   section. The card opens nothing else on the site.
@@ -40,8 +40,8 @@ assistant goes through them with you.
   the shared vps-site-brands repository.
 - **Pages that open without a connection.** A phone or computer keeps a copy
   of the pages it has opened, as `site.yaml` allows; a page that needs
-  sign-in is kept only for a person who signed in or a device on the
-  hospital network.
+  sign-in is kept only for a person who signed in or for the organisation's
+  network.
 - **Nothing loaded from other sites.** The theme, the search library and
   the editor are vendored, with their versions and checksums in `VENDOR.md`.
 
