@@ -1,6 +1,8 @@
-# The owner approves changes to the site's access, its CI and its vendored
-# files.
+# The owner approves changes to the site's access, its CI, its vendored
+# files and the checks it runs (.site-tool and the Makefile that fetches them).
 /site.yaml        @uppertoe
 /.hugo-version    @uppertoe
 /.github/         @uppertoe
 /scripts/         @uppertoe
+/.site-tool       @uppertoe
+/Makefile         @uppertoe

@@ -87,7 +87,8 @@ You need Git, Hugo (the extended edition, at the version in
 | `_vendor/` | The brand pack modules, vendored by `make brands`. Never edited. |
 | `data/site.json` | Generated from `site.yaml` by `make access`. |
 | `themes/hextra/` | The theme, vendored. Never edited. |
-| `scripts/site.py` | The checks and the generated settings. |
+| `scripts/site.py` | The checks and the generated settings. A new site does not carry this file; it runs the copy that `.site-tool` pins. |
+| `.site-tool` | The template commit whose checks new sites run, and the file's SHA-256. |
 | `docs/` | How to write pages, the site's writing style, and deployment. |
 
 The `template-docs/` folder explains the template itself on the
@@ -99,3 +100,15 @@ department's docs sites, and a new site may delete it.
 `testdata/cases/` to a copy of the template and checks that `make check`
 catches it, and that the passing variants pass. CI runs it on every change
 to the template; `scripts/init.sh` removes it from each new site.
+`testdata/init-site.sh` makes a site with `scripts/init.sh` and checks that
+the site runs the pinned checks and refuses a copy that does not match the
+pin.
+
+## Releasing a change to the checks
+
+Sites run `scripts/site.py` from the template commit that their
+`.site-tool` names, so a fix reaches a site only when the site moves its
+pin. Once a change to `scripts/site.py` is on `main`, run
+`make site-tool-update` here and commit `.site-tool`, so that new sites
+start with the change. The self-test warns while the pin trails
+`scripts/site.py`.
