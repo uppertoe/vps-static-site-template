@@ -1,6 +1,6 @@
-# Hugo module settings. A site imports this repository and picks a pack with
-# `brand:` in its site.yaml; the site's layouts read the pack from
-# assets/brands/<name>/.
+# Hugo module settings. Every site imports this repository for the fonts, the
+# status colours and the kit's packs. A pack from another module mounts at
+# the same place, assets/brands/<name>/, where the site's layouts read it.
 [module]
   [module.hugoVersion]
     min = "0.153.0"

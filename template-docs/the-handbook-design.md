@@ -35,26 +35,25 @@ asks for reduced motion.
 
 ## The brand packs
 
-The brand packs live in the shared [brands repository](../brands/_index.md),
-so that each organisation's look is defined in one place. `brand` in `site.yaml` picks the pack, and the
-assistant asks the author which organisation's look the site should have.
+A brand pack gives a site an organisation's logo, its colours, the colours
+offered to sections in order, the coloured line under the header, one
+header motif and its heading font. `brand` in `site.yaml` names the pack and
+the Go module that holds it. The kit's
+[brands repository](../brands/_index.md) holds the neutral pack, which a new
+site shows, and a fictional example. An organisation keeps its own pack in a
+repository of its own, which may be private, and the assistant asks the
+author which pack the site should have.
 
-| Pack | Organisation | Header motif | Heading font |
-|---|---|---|---|
-| rch | The Royal Children's Hospital Melbourne | Pinstripes | Figtree |
-| mch | Monash Children's Hospital | Dots | Public Sans |
-| neutral | None | Plain | The device's own fonts |
-
-Each pack holds the organisation's logo, its colours, the colours offered to
-sections in order, the coloured line under the header, one header motif and
-its heading font. The colours that mark importance and danger are not part
-of any pack. They are the same in every pack, so that no organisation's
-palette can make an emergency look routine.
+The colours that mark importance and danger are not part of any pack. They
+are the same in every pack, so that no organisation's palette can make an
+emergency look routine.
 
 An author never copies an organisation's logo or colours into a site. The
-site takes the packs as a Hugo module, kept inside the repository. Renovate
-offers each new release of the brands repository as a pull request, and the
-author then runs `make brands` to refresh the copy kept in the site.
+site takes the pack's module as a Hugo module, kept inside the repository
+by `make brands`, and `make check` stops with the command to run when the
+module or the pack is missing. Renovate offers each new release of the
+pack's repository as a pull request, and the author then runs
+`make brands` to refresh the copy kept in the site.
 
 ## Nothing from other sites
 

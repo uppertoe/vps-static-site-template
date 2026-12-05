@@ -30,11 +30,13 @@ check: hugo-version
 snippet:
 	@$(PYTHON) scripts/site.py snippet
 
-## brands: refresh the vendored brand packs in _vendor/ after go.mod changes.
-## Needs Go and the network.
-brands:
-	$(HUGO) mod get github.com/uppertoe/vps-site-brands
-	$(HUGO) mod vendor
+## brands: copy the brand pack's module, and vps-site-brands, into _vendor/,
+## after a change to site.yaml's brand or to go.mod. Needs Go and the
+## network, and a private pack's repository needs Git's GitHub sign-in.
+brands: access
+	@mods="$$($(PYTHON) scripts/site.py brand-modules)" || exit 1; \
+	$(HUGO) mod get $$mods && $(HUGO) mod tidy && $(HUGO) mod vendor || { \
+	  echo "make brands could not fetch $$mods. If the pack's repository is private, run gh auth setup-git so that Git can read it with your GitHub sign-in, then run make brands again." >&2; exit 1; }
 
 hugo-version:
 	@want="$$(tr -d '[:space:]' < .hugo-version)"; \

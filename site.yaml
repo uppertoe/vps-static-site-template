@@ -18,9 +18,14 @@ domain: example.org
 title: Example site
 
 # The organisation's brand pack: its colours, heading font, header pattern
-# and logo. One of neutral, rch or mch. The packs live in the
-# vps-site-brands repository.
-brand: neutral
+# and logo. name is the pack, and module is the Go module that holds it.
+# vps-site-brands holds the neutral pack and a fictional example; an
+# organisation's own pack comes from its own module, such as
+# github.com/your-org/site-brand. Run make access and make brands after a
+# change.
+brand:
+  name: neutral
+  module: github.com/uppertoe/vps-site-brands
 
 # The GitHub repository that holds this site, as owner/name.
 repo: example-org/example-site
