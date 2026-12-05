@@ -11,14 +11,18 @@ the questions it asks before deciding whether a section is public, protected
 or open to break-glass cards, and `make check` fails on anything that would
 show a page to readers wider than its own.
 
+Before you start, read `docs/DECISIONS.md`. It sets out the seven decisions
+that decide who can read the site, with what each choice means, and the
+assistant goes through them with you.
+
 ## What the template gives you
 
 - **Access declared in one file.** `site.yaml` says whether the site is
   public or protected, which sections need sign-in, and why. The server
   owner turns it into the server's rules with `make snippet`.
 - **Sections for people who have signed in.** A `signed_in` section needs
-  a person's own sign-in, even on a hospital computer that the server lets
-  into `protected` sections.
+  a person's own sign-in, even on the hospital network, which the server
+  may let into `protected` sections.
 - **Emergency sections for break-glass cards.** Staff with the site's User
   role and anyone with an Emergency access card can read an `emergency`
   section. The card opens nothing else on the site.
@@ -36,7 +40,8 @@ show a page to readers wider than its own.
   the shared vps-site-brands repository.
 - **Pages that open without a connection.** A phone or computer keeps a copy
   of the pages it has opened, as `site.yaml` allows; a page that needs
-  sign-in is kept only for a person who signed in or a hospital computer.
+  sign-in is kept only for a person who signed in or a device on the
+  hospital network.
 - **Nothing loaded from other sites.** The theme, the search library and
   the editor are vendored, with their versions and checksums in `VENDOR.md`.
 

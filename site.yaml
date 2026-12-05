@@ -39,8 +39,8 @@ access: public
 # every page and folder inside a section follows the section's access.
 #   public     anyone; not allowed on a protected site
 #   protected  only the site's User role, which the gateway may also give
-#              to a hospital network, so a hospital computer that nobody has
-#              signed in to can open it
+#              to a hospital network, so any device on that network can
+#              open it, including visitors' phones on the guest Wi-Fi
 #   signed_in  only a person who has signed in with the site's User role;
 #              a hospital network does not open it, and neither does a card
 #   emergency  the User role and Emergency access cards, which open
