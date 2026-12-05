@@ -1,3 +1,3 @@
 #!/usr/bin/env bash
 # A public page repeats a sentence from a protected page.
-printf '\nThe anaesthesia registrar on call carries the theatre coordination phone overnight.\n' >> content/guidelines/fasting/index.md
+printf '\nThe manager on call carries the after-hours phone overnight and at weekends.\n' >> content/guidelines/parking/index.md

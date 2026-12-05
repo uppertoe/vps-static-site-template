@@ -1,13 +1,13 @@
 ---
-title: After-hours contacts for the anaesthesia registrar
+title: After-hours contacts for the manager on call
 weight: 1
 ---
 
-The anaesthesia registrar on call carries the theatre coordination phone
-overnight and at weekends. The consultant on call is contacted through the
-hospital switchboard after the registrar has reviewed the patient.
+The manager on call carries the after-hours phone overnight and at weekends.
+The director is contacted through the front desk after the manager on call
+has looked into the problem.
 
 ## Escalation
 
-If the registrar cannot be reached within ten minutes, the theatre nurse in
-charge calls the consultant on call directly.
+If the manager on call cannot be reached within ten minutes, the team leader
+on shift calls the director directly.

@@ -25,8 +25,8 @@ than the one after it:
     protected  the site's User role only; a card made for the card role
                never reaches it
     signed_in  a person who has signed in and holds the site's User role;
-               a hospital network that holds the role does not open it, and
-               neither does a card
+               the organisation's network does not open it, even when the
+               network holds the role, and neither does a card
 
 A page may show only what every one of its own readers may read, so the
 leak check looks for each page in every file that wider readers can fetch.
@@ -905,7 +905,7 @@ LEAK_TEXT = {
         "Remove the link or text, or link only to the section's landing page, such as /{door}/.",
     ),
     2: (
-        "These files show signed_in pages to readers who have not signed in, such as a hospital network:",
+        "These files show signed_in pages to readers who have not signed in, such as the organisation's network:",
         "Remove the link or text, or link only to the section's landing page, such as /{door}/.",
     ),
     "loads": (
@@ -1083,7 +1083,7 @@ def caddy_block(site: dict) -> str:
         lines.append("# The whole site is public.")
     if signed_in:
         lines.append("# These sections need a person who has signed in with the site's User role;")
-        lines.append("# a hospital network that holds the role does not open them:")
+        lines.append("# the organisation's network does not open them, even when the network holds the role:")
         for s in site["sections"]:
             if s["access"] == "signed_in":
                 lines.append(f"#   /{s['path']}/: {s['reason']}")

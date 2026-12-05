@@ -18,7 +18,7 @@ with sync_playwright() as p:
     # Search as you type
     pg.keyboard.press('/')
     check('/ focuses the header search', pg.evaluate("document.activeElement.id") == 'hb-q')
-    pg.keyboard.type('fasting')
+    pg.keyboard.type('parking')
     pg.wait_for_selector('#hb-q-results li[role=option]', timeout=5000)
     li = pg.locator('#hb-q-results li[role=option]').first
     check('result carries its section colour class', 'hb-c0' in (li.get_attribute('class') or ''))
@@ -29,19 +29,19 @@ with sync_playwright() as p:
     pg.keyboard.press('Escape')
     check('Escape closes the results', pg.locator('#hb-q-results').is_hidden())
     # The page
-    pg.goto(BASE + '/guidelines/fasting/')
+    pg.goto(BASE + '/guidelines/parking/')
     check('copy-link button on a heading', pg.locator('h2 .hb-anchor').count() >= 1)
     pg.click('.hb-copy-page')
     pg.wait_for_selector('.hb-toast.hb-show', timeout=3000)
     check('toast says Link copied', pg.locator('.hb-toast').inner_text() == 'Link copied')
-    check('clipboard holds the page link', pg.evaluate("navigator.clipboard.readText()").endswith('/guidelines/fasting/'))
+    check('clipboard holds the page link', pg.evaluate("navigator.clipboard.readText()").endswith('/guidelines/parking/'))
     pg.goto(BASE + '/guidelines/')
-    pg.goto(BASE + '/guidelines/fasting/#on-the-day')
+    pg.goto(BASE + '/guidelines/parking/#on-the-day')
     check('landing highlight on the target heading', pg.evaluate("document.getElementById('on-the-day').closest('h2').classList.contains('hb-landed')"))
     # Service worker: let it take control, then visit pages so they are saved.
     pg.wait_for_function("navigator.serviceWorker.ready.then(() => true)")
     pg.reload(); pg.wait_for_function("!!navigator.serviceWorker.controller", timeout=10000)
-    pg.goto(BASE + '/guidelines/fasting/')
+    pg.goto(BASE + '/guidelines/parking/')
     mode('reader', 'person'); mode('redirect', 'false')
     pg.goto(BASE + '/staff/after-hours-contacts/')
     pg.wait_for_timeout(500)
@@ -57,8 +57,8 @@ with sync_playwright() as p:
     mode('redirect', 'false')
     # Offline
     ctx.set_offline(True)
-    pg.goto(BASE + '/guidelines/fasting/')
-    check('public page opens offline from the saved copy', pg.locator('h1').inner_text().startswith('Fasting'))
+    pg.goto(BASE + '/guidelines/parking/')
+    check('public page opens offline from the saved copy', pg.locator('h1').inner_text().startswith('Parking'))
     check('offline banner shown', pg.locator('.hb-offline').is_visible())
     pg.goto(BASE + '/never-opened/')
     check('unsaved page says it needs a connection', 'needs a connection' in pg.content())
@@ -85,7 +85,7 @@ with sync_playwright() as p:
     check('gated page without X-Reader not saved', '/staff/after-hours-contacts/' not in left)
     # Phone menu
     ph = b.new_context(viewport={'width': 390, 'height': 844}).new_page()
-    ph.goto(BASE + '/guidelines/fasting/')
+    ph.goto(BASE + '/guidelines/parking/')
     ph.click('.hb-menu-button')
     check('menu opens', ph.locator('#hb-menu').is_visible() and ph.get_attribute('.hb-menu-button', 'aria-expanded') == 'true')
     ph.keyboard.press('Escape'); ph.wait_for_timeout(300)
