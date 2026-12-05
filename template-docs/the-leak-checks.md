@@ -95,3 +95,8 @@ The test then confirms that `make check` catches it, and that the passing
 variants still pass. The template's own continuous integration runs these
 cases on every change, and `scripts/init.sh` removes them from each new
 site.
+
+A site does not carry a copy of the checks. Its `.site-tool` names the
+template commit to run them from and the SHA-256 of `scripts/site.py` at
+that commit, and `make` refuses a copy that does not match. A fix to the
+checks therefore reaches a site when the site runs `make site-tool-update`.

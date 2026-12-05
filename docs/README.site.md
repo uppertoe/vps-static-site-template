@@ -24,6 +24,17 @@ who may read each part of it.
 | `make check` | Runs everything CI runs. |
 | `make access` | Rewrites the settings that follow from `site.yaml`. |
 | `make snippet` | Prints what the server owner adds to the server. |
+| `make site-tool-update` | Moves the site to the template's newest checks. |
+
+## The checks
+
+The checks come from the template rather than from this repository.
+`.site-tool` names the template commit and the SHA-256 of its
+`scripts/site.py`. The first `make check` fetches that file into a cache
+outside the repository, and every run refuses a copy whose SHA-256 differs.
+To take up a fix to the checks, run `make site-tool-update`, read the
+changes at the address it prints, then run `make check` and commit
+`.site-tool`.
 
 ## Changing who may read a section
 

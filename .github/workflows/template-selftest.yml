@@ -41,3 +41,14 @@ jobs:
       - name: Each case is caught, and each passing variant passes
         run: |
           HUGO="$RUNNER_TEMP/tools/hugo" testdata/run-cases.sh
+      - name: A new site runs the pinned checks
+        run: HUGO="$RUNNER_TEMP/tools/hugo" testdata/init-site.sh
+      - name: The pin follows scripts/site.py
+        # A warning, not a failure: a change to scripts/site.py is pinned in
+        # a later commit, once the change has its own commit on main.
+        run: |
+          want="$(sed -n 's/^sha256=//p' .site-tool)"
+          have="$(sha256sum scripts/site.py | cut -d' ' -f1)"
+          if [ "$want" != "$have" ]; then
+            echo "::warning file=.site-tool::New sites run checks older than scripts/site.py. After this change reaches main, run make site-tool-update and commit .site-tool."
+          fi

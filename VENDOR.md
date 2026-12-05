@@ -39,7 +39,8 @@ template's weekly self-test fails when the two differ.
   `testdata/run-cases.sh`. If `ok-protected-with-emergency` fails, the new
   theme loads a root file missing from `SHARED_FILES` in `scripts/site.py`;
   add its exact address there and send the server owner the new site block
-  from `make snippet`.
+  from `make snippet`. Once the change is on `main`, run
+  `make site-tool-update` and commit `.site-tool`.
 - **FlexSearch or Decap:** download the package from the npm registry,
   check its integrity hash against the registry's, copy the file named
   above, and record the new version and SHA-256 here. For Decap, copy

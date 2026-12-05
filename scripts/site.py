@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """site.py: the checks and generated files that follow from site.yaml.
 
+Run it from the site's root folder. A site does not carry this file: make
+fetches the copy that .site-tool pins, and the template runs its own.
+
     python3 scripts/site.py validate        check site.yaml against the repo
     python3 scripts/site.py access          rewrite the generated blocks
     python3 scripts/site.py access --check  fail if the generated blocks are stale
@@ -51,7 +54,10 @@ try:
 except ImportError:  # pragma: no cover
     sys.exit("site.py: PyYAML is not installed. Install it with: python3 -m pip install pyyaml")
 
-ROOT = Path(__file__).resolve().parent.parent
+# The site is the current directory: a site runs a pinned copy of this file
+# from outside its repository (make fetches it), and the template runs its
+# own copy from the repository root.
+ROOT = Path.cwd().resolve()
 SITE_YAML = ROOT / "site.yaml"
 HUGO_TOML = ROOT / "hugo.toml"
 CMS_CONFIG = ROOT / "static" / "admin" / "config.yml"
@@ -1442,6 +1448,9 @@ def cmd_snippet() -> int:
 def main(argv: list[str]) -> int:
     if not argv:
         print(__doc__, file=sys.stderr)
+        return 2
+    if not SITE_YAML.is_file():
+        print(f"site.py: {SITE_YAML} is missing. Run make from the site's root folder.", file=sys.stderr)
         return 2
     cmd, rest = argv[0], argv[1:]
     try:

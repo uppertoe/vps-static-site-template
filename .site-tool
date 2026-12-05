@@ -1,0 +1,4 @@
+# The commit of uppertoe/vps-static-site-template whose scripts/site.py runs this
+# site's checks, and that file's SHA-256. make site-tool-update moves it.
+ref=3627976d3808faba70a2a6cf8bee5af417b7b7bb
+sha256=32a0861fc50892dfa892c3b29a0cae7a8d2bae96a8fe5dbd7a9d3ea10b5e42e4
