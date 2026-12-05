@@ -18,25 +18,34 @@ site to the server. The site is live once both halves are done.
 
 ## The server owner
 
-`make snippet` prints each value below for this site. In the server repo:
+`make snippet` prints each value and command below for this site. In the
+server repo:
 
-1. Add the site's entry to `apps/orchestrator/sites.yaml`.
-2. Add the site's webhook secret to the orchestrator's secrets, generated
-   with `openssl rand -hex 32`.
-3. Add the site block to `apps/orchestrator/orchestrator.caddy`.
-4. If the site uses the content editor, add the repository to the cms-auth
+1. If the server has no `apps/orchestrator/orchestrator.caddy` yet, the site
+   builder is switched off. Switch it on with this site, as
+   `apps/orchestrator/README.md` in the server repo describes. The site
+   block imports the `error_pages` snippet that `orchestrator.caddy`
+   defines, and Caddy will not start without it.
+2. Add the site's entry to `apps/orchestrator/sites.yaml`. If the site's
+   repository is private, the server's `SITES_GIT_TOKEN` must be able to
+   read it; if it is public, leave the entry's `auth:` block out.
+3. Run the webhook command from the snippet. It generates the site's webhook
+   secret, stores it encrypted with `scripts/set-app-secret.sh` and
+   registers the webhook on the site's repository, without showing the
+   secret.
+4. Add the site block to the end of `apps/orchestrator/orchestrator.caddy`.
+5. If the site uses the content editor, add the repository to the cms-auth
    broker's `ALLOWED_REPOS` and `REPO_ROLES`, its address to
    `ALLOWED_ORIGINS`, and the site's role to the `scaffold-roles` marker in
    `apps/cms-auth/cms-auth.caddy`. Install the cms-auth GitHub App on the
    repository.
-5. Re-render the routes with `bash scaffold/docker/render-caddy-routes.sh`,
-   review the diff, and commit through a pull request. The server deploys
-   the change. For emergency sections, server CI flags the new card role,
-   Emergency access; approve it if its paths match the site block.
-6. Add the webhook on the site's repository: the payload URL is
-   `https://hooks.<domain>/webhook/<slug>`, the content type is
-   `application/json`, the secret is the one from step 2, and only the push
-   event is sent.
+6. Re-render the routes with `bash scaffold/docker/render-caddy-routes.sh`,
+   run `bash scaffold/scripts/server/check-caddy-adapt.sh` to confirm that
+   Caddy accepts them, review the diff, and commit the paths the snippet
+   names through a pull request. Point DNS for the site's address at the
+   server. The server deploys the change. For emergency sections, server CI
+   flags the new card role, Emergency access; approve it if its paths match
+   the site block.
 7. On the gateway's admin pages, give the site's User role to the people who
    read the pages that need sign-in, emergency sections included. For
    emergency sections, create an Emergency access card on the app's page
@@ -58,9 +67,10 @@ onwards, in the server's `apps/auth/auth.caddy`.
 
 - **The `role_gate_person` guard.** A site with `signed_in` sections guards
   them with `import role_gate_person "<slug>" "user"`, which admits only a
-  person who has signed in, never a hospital network or a card. If the
-  server's catalogue is older than 8292e55, the route render fails on a
-  snippet that uses the guard, so update the catalogue before pasting it.
+  person who has signed in, never the organisation's network or a card. If
+  the server's catalogue is older than 8292e55, Caddy refuses a snippet that
+  uses the guard and the server's Caddy check fails, so update the catalogue
+  before pasting it.
 - **The `X-Reader` header.** The service worker saves a page that needs
   sign-in only when the gate's response says who it admitted:
   `X-Reader: person`, `network` or `card`, with no address. On a server
