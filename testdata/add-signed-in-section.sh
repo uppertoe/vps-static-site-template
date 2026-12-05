@@ -26,8 +26,8 @@ The second consultant on the emergency list swaps to the cardiac theatre
 on the last Friday of the month, when the regular consultant is on leave.
 MD
 
-perl -0pi -e 's/(    reason: Internal procedures and contact numbers that only department staff need\.\n)/$1  - path: rosters\n    access: signed_in\n    reason: Staff rosters, which only a person who has signed in may read, even on a hospital computer.\n/' site.yaml
-perl -0pi -e "s/(  # <<< example\n)/  - name: rosters\n    label: 'Rosters'\n    description: 'Signed in only. Staff who have signed in can read these pages; a hospital computer that nobody has signed in to cannot.'\n    folder: content\/rosters\n    create: true\n    preview_path: 'rosters\/{{dirname}}'\n    nested: { depth: 3 }\n    media_folder: ''\n    public_folder: ''\n    fields: *content_fields\n    meta: { path: { widget: string, label: Path, index_file: index } }\n\n\$1/" static/admin/config.yml
+perl -0pi -e 's/(    reason: Internal procedures and contact numbers that only department staff need\.\n)/$1  - path: rosters\n    access: signed_in\n    reason: Staff rosters, which only a person who has signed in may read, even on the organisation\x27s network.\n/' site.yaml
+perl -0pi -e "s/(  # <<< example\n)/  - name: rosters\n    label: 'Rosters'\n    description: 'Signed in only. Staff who have signed in can read these pages. A computer on the organisation\x27\x27s network cannot open them until someone signs in.'\n    folder: content\/rosters\n    create: true\n    preview_path: 'rosters\/{{dirname}}'\n    nested: { depth: 3 }\n    media_folder: ''\n    public_folder: ''\n    fields: *content_fields\n    meta: { path: { widget: string, label: Path, index_file: index } }\n\n\$1/" static/admin/config.yml
 
 if [[ "${1:-}" == protected ]]; then
   perl -pi -e 's/^access: public$/access: protected/; s/^    access: public$/    access: protected/' site.yaml

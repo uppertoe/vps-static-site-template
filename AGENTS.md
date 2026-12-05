@@ -8,6 +8,12 @@ so that your changes pass the first time.
 Read `docs/COPY.md` before writing anything a person will read, and
 `docs/CONTENT.md` before adding pages or images.
 
+When a site is set up, go through `docs/DECISIONS.md` with the author before
+writing any page. Take one decision at a time, explain what each choice
+means in the author's terms, wait for the answer, and record it in
+`site.yaml`. Never decide one of them for the author. The questions under
+"Deciding a section's access" below are how you settle each section.
+
 ## Who may read each part of the site
 
 `site.yaml` decides access. The server owner turns it into the server's
@@ -19,11 +25,14 @@ Each section has one of four kinds of access:
 
 - **Public:** anyone can read the section.
 - **Protected:** only the site's User role can read the section. The gateway
-  gives that role to people, and can also give it to a hospital network, so
-  a hospital computer that nobody has signed in to may open the section.
+  gives that role to people, and can also give it to the organisation's
+  network, so a computer on that network that nobody has signed in to may
+  open the section. If the guest network reaches the site from the same
+  address as the organisation's own computers, visitors' phones on the guest
+  Wi-Fi can open the section too.
 - **Signed in (`signed_in`):** only a person who has signed in with the
-  site's User role can read the section. A hospital network does not open
-  it, and neither does a card. The build keeps it out of everything that
+  site's User role can read the section. The organisation's network does
+  not open it, and neither does a card. The build keeps it out of everything that
   protected pages show, as it keeps protected sections out of public ones.
 - **Emergency:** the site's User role can read the section, and so can
   anyone with an Emergency access card. Such a card opens the emergency
@@ -84,8 +93,9 @@ Then decide:
   the site can go ahead. Do not write the content.
 - If any answer to questions 2, 3 or 5 points to the department only, the
   section needs sign-in, unless the author has asked for emergency access
-  as described below. Then ask one more question: "Should a hospital
-  computer that nobody has signed in to open this section?" Rosters, staff
+  as described below. Then ask one more question: "Should a computer
+  on the organisation's network open this section when nobody has signed in
+  on that computer?" Rosters, staff
   phone numbers, and anything about named colleagues point to no. If the
   answer is yes, the section is `protected`; if no, or if the author is
   unsure, it is `signed_in`.
@@ -124,8 +134,8 @@ change before it takes effect.
 
 A page may show only what all of its readers may read. Public pages are read
 by anyone, emergency pages by staff and anyone with a card, protected pages
-by staff and hospital computers, and signed_in pages by staff who have
-signed in. You keep each page to its readers:
+by staff and anyone on the organisation's network, and signed_in pages by
+staff who have signed in. You keep each page to its readers:
 
 - A public page may link to the landing page of a protected, signed_in or
   emergency section, such as `/staff/`, but never to a page inside it. A
@@ -172,8 +182,8 @@ the answer into `site.yaml`; then run `make access`.
 2. **Saving pages for offline use.** "Should a phone or computer that has
    opened a page keep a copy, so that the page still opens without a
    connection?" The default is yes (`offline: true`). A page that needs
-   sign-in is kept only for a person who signed in or a hospital computer,
-   never for an access card. If the author wants some sections never kept
+   sign-in is kept only for a person who signed in or for the organisation's
+   network, never for an access card. If the author wants some sections never kept
    on a device, such as one that changes daily, set `offline: false` on
    those sections.
 3. **How long a saved staff page lasts.** "After someone's sign-in lapses,
@@ -235,8 +245,8 @@ collection's `name` must be the section's folder name, because each page's
 access; for an emergency section, write "Emergency. Staff who have signed
 in can read these pages, and so can anyone who scans a break-glass card for
 this site." For a signed_in section, write "Signed in only. Staff who have
-signed in can read these pages; a hospital computer that nobody has signed
-in to cannot." On a public site, the
+signed in can read these pages. A computer on the organisation's network
+cannot open them until someone signs in." On a public site, the
 collections of protected and emergency sections offer no tags field, and
 on any site the collections of signed_in sections offer none. The
 block at the top of that file is generated; never edit it.
