@@ -84,6 +84,9 @@ You need Git, Hugo (the extended edition, at the version in
 | `scripts/site.py` | The checks and the generated settings. |
 | `docs/` | How to write pages, the site's writing style, and deployment. |
 
+The `template-docs/` folder explains the template itself on the
+department's docs sites, and a new site may delete it.
+
 ## Testing the template
 
 `testdata/run-cases.sh` applies each deliberate mistake in
