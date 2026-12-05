@@ -293,7 +293,7 @@ def full_hidden_paths(site: dict) -> list[str]:
     sitemap, the feeds, the page lists and the navigation that wider readers
     see. On a public site, every section that needs sign-in. On a protected
     site, the signed_in sections, because the search index and the sitemap
-    of a protected site are read by hospital networks too."""
+    of a protected site are read by the organisation's network too."""
     if site.get("access") == "public":
         return [s["path"] for s in site.get("sections", []) if s.get("access") != "public"]
     return paths_with(site, "signed_in")
@@ -371,7 +371,7 @@ def hugo_block(site: dict) -> str:
     ]
     full, nav = full_hidden_paths(site), nav_hidden_paths(site)
     if paths_with(site, "signed_in"):
-        lines.append("# Signed_in sections are kept out of everything that a hospital network")
+        lines.append("# Signed_in sections are kept out of everything that the organisation's network")
         lines.append("# or a card can fetch, on a protected site as on a public one.")
     if full or nav:
         lines.append("cascade = [")
@@ -931,7 +931,7 @@ def cmd_leaks(build: Path) -> int:
     # too, for images taken from static/images/.
     shared_images = site["access"] == "protected" and bool(paths_with(site, "emergency"))
     # Pages in signed_in sections must also be absent from what the User
-    # role alone (a hospital network) can fetch.
+    # role alone (the organisation's network) can fetch.
     person_only = bool(paths_with(site, "signed_in"))
     files: dict[int, list] = {0: [], 1: [], 2: [], 3: []}
     for f in sorted(build.rglob("*")):

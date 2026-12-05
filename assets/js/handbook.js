@@ -236,7 +236,7 @@
   // Recently viewed -------------------------------------------------------------
   // Kept on this device only, and only for a person who has signed in: the
   // service worker marks a page that the server answered for a person with
-  // data-reader="person". A page opened through a hospital network or an
+  // data-reader="person". A page opened through the organisation's network or an
   // access card is never recorded, and opening one clears the list, because
   // the device is then being used by someone else.
   function readRecent() {

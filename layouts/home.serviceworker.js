@@ -4,7 +4,7 @@
   to this site only.
 
   A page that needs sign-in is saved only when the server says who it
-  answered, in the X-Reader header: a person who signed in, or a hospital
+  answered, in the X-Reader header: a person who signed in, or the organisation's
   network. It is never saved for an Emergency access card, and never when
   the header is missing. A saved copy of such a page is shown when the
   device is offline, or when the server asks the reader to sign in, for

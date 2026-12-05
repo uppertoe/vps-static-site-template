@@ -200,7 +200,7 @@ branch: main
 #   public     anyone, apart from the sections below marked protected or
 #              emergency
 #   protected  only the site's User role, apart from emergency sections
-# The gateway gives the User role to people and to hospital networks.
+# The gateway gives the User role to people and to the organisation's network.
 access: $access
 
 # Every folder directly under content/ is listed here once, with its access
@@ -209,9 +209,10 @@ access: $access
 # every page and folder inside a section follows the section's access.
 #   public     anyone; not allowed on a protected site
 #   protected  only the site's User role, which the gateway may also give
-#              to a hospital network
+#              to the organisation's network
 #   signed_in  only a person who has signed in with the site's User role;
-#              a hospital network does not open it, and neither does a card
+#              the organisation's network does not open it, and neither
+#              does a card
 #   emergency  the User role and Emergency access cards, which open
 #              nothing else
 # A section may also say offline: false to keep its pages off devices.

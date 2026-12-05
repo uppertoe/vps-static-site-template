@@ -63,7 +63,7 @@ with sync_playwright() as p:
     pg.goto(BASE + '/never-opened/')
     check('unsaved page says it needs a connection', 'needs a connection' in pg.content())
     ctx.set_offline(False)
-    # A hospital network now uses the device: recently viewed and saved staff pages go.
+    # The organisation's network now uses the device: recently viewed and saved staff pages go.
     mode('reader', 'network')
     pg.goto(BASE + '/staff/')
     check('network reader marked', pg.evaluate("document.documentElement.dataset.reader") == 'network')

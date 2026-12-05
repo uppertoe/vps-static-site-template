@@ -24,27 +24,28 @@ served as it was before.
 ## The four kinds of access
 
 The [sign-in gateway](../gateway/_index.md) gives each site a User role. It
-gives that role to people, and it can also give it to a hospital network,
-so that a hospital computer opens the site without anyone signing in.
+gives that role to people, and it can also give it to the organisation's
+network, so that a computer on that network opens the site without anyone
+signing in.
 
 | Access | Who may read the section | Label beside the section |
 |---|---|---|
 | public | Anyone, and search engines list its pages | Open to everyone |
-| protected | The site's User role, which includes a hospital network that holds it | Staff sign in |
-| signed_in | A person who has signed in with the site's User role; a hospital network does not open it, and neither does a card | Staff sign in on every computer |
+| protected | The site's User role, which includes the organisation's network when it holds the role | Staff sign in |
+| signed_in | A person who has signed in with the site's User role; the organisation's network does not open it, and neither does a card | Staff sign in on every computer |
 | emergency | The site's User role, and anyone holding an Emergency access card for the site | Staff, or an access card |
 
 A protected section opens without sign-in on any device connected to the
-hospital network. That includes visitors' and patients' phones on the
-guest Wi-Fi, because the guest network reaches the site from the same
-address as the hospital's own computers. For that reason the template
-treats signed_in as the safe choice: rosters, phone and pager numbers,
+organisation's network. If the guest network reaches the site from the same
+address as the organisation's own computers, that includes visitors' phones
+on the guest Wi-Fi. For that reason the template treats signed_in as the
+safe choice: rosters, phone numbers,
 escalation steps and anything about named colleagues belong in a signed_in
 section, and the assistant chooses signed_in whenever the author is unsure.
 
 An emergency section is for break-glass cards. A card carries a QR code
 that opens the site's emergency sections for someone without an account,
-such as a locum at night. The card opens those sections and nothing else on
+such as relief staff at night. The card opens those sections and nothing else on
 the site, and no card ever opens a signed_in section. `site.yaml` names the
 card pages, each with the label the gateway shows, and every emergency
 section needs at least one. Whoever holds a card can read everything it
@@ -68,7 +69,7 @@ sections.
 
 Either shape can also hold signed_in sections. On a protected site, the
 build keeps them out of the search index, the sitemap and the feeds,
-because a hospital network can fetch those files.
+because the organisation's network can fetch those files.
 
 A section's name and landing page are shown to every reader, because the
 landing page is the door to what lies behind it. An author therefore names
@@ -81,7 +82,7 @@ The template is meant to be built with an AI assistant, and its rules for
 the assistant live in `AGENTS.md`. Before the assistant creates a section,
 it asks the author who will read it, whether it describes how the
 department works internally, whether it names staff or gives contact
-details that the hospital has not published, whether anything in it could
+details that the organisation has not published, whether anything in it could
 identify a patient, and whether it would matter if the section appeared in
 a search engine. The assistant asks these questions one at a time and does
 not answer them itself from the content. It then writes the decision into
@@ -96,9 +97,9 @@ confirms that nothing in it needs to be kept from them.
 A decisions checklist, at `docs/DECISIONS.md` in the template, sets out the
 seven decisions that shape a site in plain terms and recommends an answer
 for each. The assistant walks the author through it before writing the
-first page. It marks two decisions as hard to undo: whether the hospital
-network may open staff sections without sign-in, and keeping patients out
-of the site. The checklist is in an open pull request and is not yet part
+first page. It marks two decisions as hard to undo: whether the
+organisation's network may open staff sections without sign-in, and keeping
+patient information out of the site. The checklist is in an open pull request and is not yet part
 of the template.
 
 ## Patient information
