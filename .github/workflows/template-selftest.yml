@@ -38,6 +38,8 @@ jobs:
           server="$(curl -fsSL https://raw.githubusercontent.com/uppertoe/hugo-orchestrate/main/deploy/hugo-manifest.txt | grep -v '^#' | grep -m1 .)"
           echo "template: $want; orchestrator default: $server"
           test "$want" = "$server"
+      - name: The service worker handles only the pages it should
+        run: node --test testdata/sw/offline-paths.test.js
       - name: Each case is caught, and each passing variant passes
         run: |
           HUGO="$RUNNER_TEMP/tools/hugo" testdata/run-cases.sh

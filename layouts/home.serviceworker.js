@@ -8,13 +8,32 @@
   network. It is never saved for an Emergency access card, and never when
   the header is missing. A saved copy of such a page is shown when the
   device is offline, or when the server asks the reader to sign in, for
-  offline_days after it was saved. */ -}}
+  offline_days after it was saved.
+
+  It handles only the pages under PATHS: site.yaml's offline_paths, or by
+  default the home page, every section and, on a public site, the pages
+  directly in content/. Any other page, such as an app or an API served
+  beside the site, goes straight to the network and is never saved. On a
+  protected site the pages directly in content/ need sign-in, and an
+  Emergency access card can fetch this file, so their addresses are left
+  out of it. */ -}}
 {{- $d := hugo.Data.site -}}
 {{- $sections := dict -}}
 {{- range $d.sections }}{{ $sections = merge $sections (dict .path (dict "access" .access "offline" .offline)) }}{{ end -}}
+{{- $paths := slice -}}
+{{- if $d.offline_paths -}}
+  {{- $paths = $d.offline_paths -}}
+{{- else -}}
+  {{- $paths = $paths | append "/" -}}
+  {{- if eq $d.access "public" }}{{ range where site.RegularPages "Section" "" }}{{ $paths = $paths | append .RelPermalink }}{{ end }}{{ end -}}
+  {{- range $d.sections }}{{ $paths = $paths | append (printf "/%s/" .path) }}{{ end -}}
+{{- end -}}
 'use strict';
 const BUILD = {{ now.Unix }};
 const SITE = {{ dict "access" $d.access "offline" $d.offline "days" $d.offline_days "sections" $sections | jsonify | safeJS }};
+// The pages this worker handles; see sw-paths.js.
+const PATHS = {{ $paths | jsonify | safeJS }};
+{{ (resources.Get "js/sw-paths.js").Content | safeJS }}
 const PAGES = 'hb-pages';
 const ASSETS = 'hb-assets';
 const DAY = 24 * 60 * 60 * 1000;
@@ -40,6 +59,13 @@ self.addEventListener('activate', (event) => {
     if (!SITE.offline) {
       await caches.delete(PAGES);
       await caches.delete(ASSETS);
+    } else {
+      // Drop any copy saved before the page left PATHS, or by an earlier
+      // worker that saved every page.
+      const cache = await caches.open(PAGES);
+      for (const req of await cache.keys()) {
+        if (!offlinePath(new URL(req.url).pathname, PATHS)) await cache.delete(req);
+      }
     }
     await self.clients.claim();
   })());
@@ -159,6 +185,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/admin')) return;
   if (request.mode === 'navigate') {
+    if (!offlinePath(url.pathname, PATHS)) return;
     event.respondWith(page(event));
   } else if (SITE.offline && ASSET_RE.test(url.pathname)) {
     event.respondWith(asset(event));

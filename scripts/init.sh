@@ -237,6 +237,16 @@ offline: true
 offline_days: 30
 recently_viewed: true
 
+# The folders whose pages a device may save, each starting and ending with
+# a slash. When this is left out, a device saves the home page, every
+# section and, on a public site, the pages directly in content/. A page
+# anywhere else at the site's address, such as an app at /monitor/ or an API at /api/, is never
+# saved. A list replaces that default, and / in it covers the home page
+# alone. For example:
+#   offline_paths:
+#     - /guidelines/
+#     - /staff/
+
 # The content editor at /admin, which lets people edit pages in the browser
 # without a GitHub account.
 cms: $cms

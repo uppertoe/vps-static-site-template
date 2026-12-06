@@ -2,25 +2,28 @@
 title: Offline saving and recently viewed
 summary: What a phone or computer keeps of a site, for which readers, for how long, and when it is cleared.
 weight: 5
-lastmod: 2026-12-05
+lastmod: 2026-12-07
 ---
 
 Staff often need a page where the signal is poor, such as in a lift, a
 basement or a building with weak Wi-Fi. A site made from the template
 can therefore keep a copy of each page that a device has opened, so that the
 page still opens without a connection. A small script in the browser, called
-a service worker, does the saving. It handles requests to the site itself
-only, and never touches `/admin`.
+a service worker, does the saving. It handles the site's own pages only: the
+home page, every section and, on a public site, the pages directly in
+`content/`. It never
+touches `/admin`, or an app or an API served at the same address.
 
 ## The settings
 
-Four settings in `site.yaml` govern what a device keeps. The assistant asks
+Five settings in `site.yaml` govern what a device keeps. The assistant asks
 the author about each setting in turn and records the answer.
 
 | Setting | Default | What it decides |
 |---|---|---|
 | `offline` | on | Whether devices keep a copy of the pages they open |
 | `offline` on a section | on | Whether that section's pages are kept, so a section that changes daily can be left out |
+| `offline_paths` | the site's own pages | Which folders a device may save; a list replaces the default |
 | `offline_days` | 30 | How long a saved page that needs sign-in is still shown after the reader's sign-in has lapsed, up to 90 days |
 | `recently_viewed` | on | Whether the home page and the phone menu list the pages a signed-in person opened recently on that device |
 
