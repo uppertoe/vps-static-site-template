@@ -6,6 +6,7 @@
   "offline": true,
   "offline_days": 30,
   "recently_viewed": true,
+  "offline_paths": null,
   "sections": [
     {
       "path": "guidelines",

@@ -130,6 +130,8 @@ PAGE_SUFFIXES = {
     ".adoc", ".asciidoc", ".ad", ".pandoc", ".pdc", ".rst", ".ipynb",
 }
 CARD_PATH_RE = re.compile(r"^/(?:[A-Za-z0-9_-][A-Za-z0-9._-]*/)*$")
+# A path in offline_paths: a slash, then folders each followed by a slash.
+OFFLINE_PATH_RE = re.compile(r"^/(?:[a-z0-9-][a-z0-9._-]*/)*$")
 
 
 class Problems(Exception):
@@ -159,7 +161,7 @@ def check_site(site: dict) -> list[str]:
     p: list[str] = []
     allowed = {
         "slug", "host", "domain", "title", "repo", "branch", "access", "sections", "card_pages", "cms",
-        "patient_information", "brand", "offline", "offline_days", "recently_viewed",
+        "patient_information", "brand", "offline", "offline_days", "offline_paths", "recently_viewed",
     }
     for key in sorted(set(site) - allowed):
         p.append(f"site.yaml: unknown setting '{key}'")
@@ -202,6 +204,24 @@ def check_site(site: dict) -> list[str]:
     days = site.get("offline_days", 30)
     if not isinstance(days, int) or isinstance(days, bool) or not 1 <= days <= 90:
         p.append("site.yaml: 'offline_days' must be a whole number of days from 1 to 90")
+    if "offline_paths" in site:
+        paths = site["offline_paths"]
+        if not isinstance(paths, list) or not paths:
+            p.append(
+                "site.yaml: 'offline_paths' must be a list of paths such as /guidelines/. "
+                "Leave it out to save the site's own pages, or set offline: false to save none."
+            )
+            paths = []
+        for path in paths:
+            if not isinstance(path, str) or not OFFLINE_PATH_RE.match(path):
+                p.append(
+                    f"site.yaml: offline path {path!r} must start and end with a slash and hold only "
+                    "lower-case letters, digits, hyphens, dots and slashes, such as /guidelines/"
+                )
+            elif path == "/admin/" or path.startswith("/admin/"):
+                p.append("site.yaml: offline path '/admin/' is the content editor, which is never saved")
+        if len({x for x in paths if isinstance(x, str)}) != len(paths):
+            p.append("site.yaml: 'offline_paths' lists a path twice")
 
     pi = site.get("patient_information")
     if not isinstance(pi, bool):
@@ -615,6 +635,7 @@ def site_data(site: dict) -> str:
         "offline": offline,
         "offline_days": site.get("offline_days", 30),
         "recently_viewed": site.get("recently_viewed", True),
+        "offline_paths": site.get("offline_paths") or None,
         "sections": [
             {
                 "path": s["path"],

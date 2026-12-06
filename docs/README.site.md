@@ -25,6 +25,16 @@ who may read each part of it.
 | `make access` | Rewrites the settings that follow from `site.yaml`. |
 | `make snippet` | Prints what the server owner adds to the server. |
 
+## Pages saved for offline use
+
+A device saves only the site's own pages: the home page, every section in
+`site.yaml` and, on a public site, the pages directly in `content/`. If an
+app or an API is served at the same address, the browser fetches its pages
+from the server every time. If the site should save a different set of
+pages, list the folders a device may save under `offline_paths` in
+`site.yaml`, then run `make access`. The comment above that setting in
+`site.yaml` explains the format.
+
 ## Changing who may read a section
 
 Change `site.yaml`, run `make access` and `make check`, then send the output

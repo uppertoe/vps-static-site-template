@@ -40,9 +40,9 @@ assistant goes through them with you.
   the kit's neutral pack, or an organisation's own pack from its own
   repository.
 - **Pages that open without a connection.** A phone or computer keeps a copy
-  of the pages it has opened, as `site.yaml` allows; a page that needs
-  sign-in is kept only for a person who signed in or for the organisation's
-  network.
+  of the site's own pages that it has opened, as `site.yaml` allows; a page
+  that needs sign-in is kept only for a person who signed in or for the
+  organisation's network.
 - **Nothing loaded from other sites.** The theme, the search library and
   the editor are vendored, with their versions and checksums in `VENDOR.md`.
 
@@ -64,6 +64,30 @@ You need Git, Hugo (the extended edition, at the version in
    records the answers in `site.yaml`.
 5. When the site is ready, follow `docs/DEPLOYING.md`. Run `make snippet`
    and send the output to the server owner, who adds the site to the server.
+
+## Pages saved for offline use
+
+The service worker saves only the site's own pages: the home page, every
+section in `site.yaml` and, on a public site, the pages directly in
+`content/`. If an app or an API is served at the same address, such as a
+dashboard at `/monitor/` or an API at `/api/`, the browser fetches its pages
+from the server every time and the service worker never keeps a copy.
+
+If the site should save a different set of pages, list the folders a device
+may save under `offline_paths` in `site.yaml`, each starting and ending with
+a slash, then run `make access`:
+
+```yaml
+offline_paths:
+  - /guidelines/
+  - /staff/
+```
+
+The list replaces the default, so the home page is saved only when `/` is
+in the list. An entry of `/` covers the home page alone, and any other entry
+covers that folder and every page in it. To keep one section off devices,
+set `offline: false` on that section instead. To save nothing, set
+`offline: false` for the whole site.
 
 ## Everyday commands
 

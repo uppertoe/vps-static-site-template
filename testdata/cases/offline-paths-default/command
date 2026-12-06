@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -e
+make --no-print-directory check CHECK_DIR="$CHECK_DIR" HUGO="$HUGO"
+SW_JS="$CHECK_DIR/sw.js" \
+  SW_HANDLED="/ /about/ /guidelines/ /guidelines/parking/ /staff/after-hours-contacts/" \
+  SW_UNHANDLED="/monitor/ /monitor/live/ /api/ /api/v1/status /admin/" \
+  node --test testdata/sw/offline-paths.test.js

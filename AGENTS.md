@@ -192,7 +192,9 @@ the answer into `site.yaml`; then run `make access`.
    sign-in is kept only for a person who signed in or for the organisation's
    network, never for an access card. If the author wants some sections never kept
    on a device, such as one that changes daily, set `offline: false` on
-   those sections.
+   those sections. A device saves only the site's own pages, so an app or
+   an API served at the same address needs no setting. If the author wants
+   only some folders saved, list them under `offline_paths`.
 3. **How long a saved staff page lasts.** "After someone's sign-in lapses,
    for how many days should the device keep showing the saved copy?" The
    default is 30 (`offline_days`); the most is 90.
