@@ -33,6 +33,33 @@ fixed danger colour, whatever the brand.
 The layout's motion is brief and stops altogether when a reader's device
 asks for reduced motion.
 
+## Spacing, type and corners
+
+The layout's stylesheet opens with a scale of custom properties, and every
+margin, padding, gap, font size and corner in the layout is one of its
+steps. The organisation's apps, made from the app template, use the same
+names and steps, so a site and an app from one organisation keep the same
+rhythm.
+
+| Steps | Values | Used for |
+|---|---|---|
+| `--space-1` to `--space-8` | 4, 8, 12, 16, 24, 32, 48 and 64 px | Every margin, padding and gap |
+| `--text-xs` to `--text-xl` | 13, 15, 18, 20 and 24 px | Labels, small print, body text, the lede and `h3`, and `h2` |
+| `--text-2xl`, `--text-display` | 30 to 40 px; 36 to 48 px | A page's title; the home page's title |
+| `--radius-s`, `--radius-m`, `--radius-l` | 6, 12 and 18 px | Labels; fields and buttons; cards and boxes |
+| `--measure` | 68 characters | The longest line of a paragraph |
+
+A site's body text is 18 px, one step larger than an app's, because a site's
+pages are read at length.
+
+The layout keeps to a few rules that stop a site looking machine-made. A
+section's colour appears as a small square beside its name, in the menu and
+on its card, and never as a coloured rule along the top of each card. Cards
+carry a border and no shadow, and they do not move under the pointer. An
+access label is a square-cornered label, so that it is never mistaken for a
+button. The focus ring is ink inside the brand's highlight, so that one of
+the two rings stands out on a white page and on the header band alike.
+
 ## The brand packs
 
 A brand pack gives a site an organisation's logo, its colours, the colours
