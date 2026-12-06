@@ -161,6 +161,8 @@ h2:hover > .hb-anchor, h3:hover > .hb-anchor, .hb-anchor:focus-visible { opacity
 .hb-section-card > a { padding-bottom: 52px; }
 .hb-section-card .hb-chip { position: absolute; left: 20px; bottom: 16px; }
 .hb-section-card .hb-saved { position: absolute; right: 18px; bottom: 18px; }
+.hb-section-cards--unlabelled .hb-section-card > a { padding-bottom: 18px; }
+.hb-section-cards--saved-mark .hb-section-card > a { padding-bottom: 44px; }
 
 /* Home ---------------------------------------------------------------------- */
 .hb-hero { background: var(--brand-hero-wash), var(--brand-ground); }
