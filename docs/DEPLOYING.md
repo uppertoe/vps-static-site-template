@@ -77,8 +77,12 @@ onwards, in the server's `apps/auth/auth.caddy`.
   whose catalogue is older than 8292e55, the gate does not send the header,
   so no page that needs sign-in is saved on any device and "Recently
   viewed" stays empty. Public pages are saved either way.
-- **The `vps_signed_out` cookie.** When the gateway sets this cookie on
-  sign-out, readable by the site, the next page the device opens clears
+- **The sign-out cookie.** When someone signs out, the gateway sets a
+  cookie that the site can read, holding the time of the sign-out. The
+  cookie is named `vps_signed_out`, or `__Secure-vps_signed_out` under TLS
+  on a gateway that prefixes its cookies, and such a gateway sets both names
+  for a time. The site reads either name, and takes the latest time when it
+  finds more than one. The next page the device opens then clears
   "Recently viewed" and the saved copies of pages that need sign-in.
   Until then they are cleared only when the organisation's network or a card
   next opens a page on that device, or when the saved copy is older than

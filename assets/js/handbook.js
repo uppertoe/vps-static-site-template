@@ -253,11 +253,14 @@
   }
   var reader = root.dataset.reader;
   // The gateway writes vps_signed_out=<unix seconds> when a session ends.
+  // A gateway that prefixes its cookies sets the mark under TLS as
+  // __Secure-vps_signed_out, and for a time under both names.
   // The cookie lasts 30 days, so act once per ending: forget what was saved
   // before that time, remember that it was done, and carry on as usual.
   // Another site on the domain could plant an older copy of the cookie
-  // beside the gateway's, so the latest of every copy counts.
-  var endedAt = 0, ended, endedRe = /(?:^|;\s*)vps_signed_out=(\d+)/g;
+  // beside the gateway's, so the latest of every copy, under either name,
+  // counts.
+  var endedAt = 0, ended, endedRe = /(?:^|;\s*)(?:__Secure-)?vps_signed_out=(\d+)/g;
   while ((ended = endedRe.exec(document.cookie))) {
     endedAt = Math.max(endedAt, parseInt(ended[1], 10) || 0);
   }
