@@ -15,7 +15,7 @@ cd "$(dirname "$0")/.."
 hugo_version="$(tr -d '[:space:]' < .hugo-version)"
 
 case "$hugo_version" in
-  0.168.0) hugo_sha256=787f100057328824f38c6ad7c87ff10d6451ae0a7bc39cedaad0dd2bcde17e53 ;;
+  0.171.1) hugo_sha256=fafdf1a78bb49fcf477407e11cb5a4e746cb819aeb870e80253b9e3a6be3537f ;;
   *) echo "install-tools.sh: no checksum is recorded for Hugo $hugo_version; add it here" >&2; exit 1 ;;
 esac
 gitleaks_version=8.30.1
@@ -27,7 +27,7 @@ fetch() { # fetch URL SHA256 FILE
   echo "$2  $3" | sha256sum -c --quiet -
 }
 
-fetch "https://github.com/gohugoio/hugo/releases/download/v${hugo_version}/hugo_extended_${hugo_version}_linux-amd64.tar.gz" \
+fetch "https://github.com/gohugoio/hugo/releases/download/v${hugo_version}/hugo_${hugo_version}_linux-amd64.tar.gz" \
   "$hugo_sha256" "$dest/hugo.tar.gz"
 tar -xzf "$dest/hugo.tar.gz" -C "$dest" hugo
 

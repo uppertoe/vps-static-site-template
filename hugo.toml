@@ -58,8 +58,8 @@ theme = "hextra"
     noClasses = false
   [markup.goldmark]
     [markup.goldmark.renderer]
-      # Raw HTML in Markdown is allowed for the theme's shortcodes.
-      unsafe = true
+      # Raw HTML in Markdown is off, so that page content cannot carry script.
+      unsafe = false
   [markup.tableOfContents]
     startLevel = 2
     endLevel = 3
@@ -134,6 +134,11 @@ theme = "hextra"
 
   # Image zoom loads its script from a CDN unless the script is vendored, so
   # it stays off.
+  # Icons are the theme's own set only. A name such as lucide:x would make
+  # the build fetch an SVG from a CDN and paste it into the page.
+  [params.icons.remote]
+    enable = false
+
   [params.imageZoom]
     enable = false
 

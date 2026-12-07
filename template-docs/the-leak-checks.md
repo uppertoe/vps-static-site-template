@@ -67,11 +67,79 @@ that the server can serve safely.
   The theme, the search library, the brand packs and the editor are all
   kept in the repository, with their versions and checksums listed in
   `VENDOR.md`.
+- The checks refuse any script in the built site other than the theme's
+  own files, and any event attribute or `javascript:` address, as the next
+  section describes.
 - The checks refuse tags and categories on pages that need sign-in on a
   public site, and on signed_in pages on any site, because a tag's page
   lists every page that carries it.
 - The checks refuse a site marked as holding patient information, as
   [Who may read each section](who-may-read.md) describes.
+
+## Raw HTML is off
+
+An editor can publish a page through the content editor, so a page must not
+be able to run script in a reader's browser. Hugo's raw HTML is therefore
+off (`markup.goldmark.renderer.unsafe = false` in `hugo.toml`), and Hugo
+drops any HTML typed into Markdown. Hugo 0.171.1 or later is needed,
+because earlier versions let a shortcode's output carry a `javascript:`
+address past that setting (GHSA-3gh5-7438-xc5j, CRM-013 in the platform's
+regression register).
+
+Five things keep the theme's shortcodes working, and safe, with raw HTML
+off. Each holds in the build itself, because the server publishes a push
+without waiting for continuous integration.
+
+- Steps and details are written `{{%/* steps */%}}` and
+  `{{%/* details */%}}`, as the theme's documentation shows, and every
+  other shortcode is written `{{</* name */>}}`. The template's steps and
+  details turn their text into a Markdown blockquote that the blockquote
+  render hook renders as the theme's own markup, so a step's heading stays
+  in the page's contents and search. Written with `<`, Hugo would put their
+  text into the page as raw HTML. The template reads the content file at
+  the shortcode's own position to tell which notation was used, so the
+  spelling or spacing of the name does not matter. In the `<` notation it
+  escapes every `<` and `&` in the text, so the text cannot carry markup,
+  and it stops the build. The content editor writes each shortcode the right
+  way.
+- The template overrides the theme's cards, card and tabs, and has its own
+  facts and fact. Each container shows only the cards, tabs or facts inside
+  it, because the theme's versions put the text between their tags into the
+  page unrendered. A shortcode written inside a callout, details, steps,
+  tab or fact is not shown, and the checks refuse it.
+- The theme's icon pastes its `attributes` parameter into the `<svg>` tag
+  unescaped, so the template's icon ignores it, and the checks refuse it.
+  Remote icons (`lucide:…`, `simple:…`) are off, so the build never fetches
+  markup from a CDN and pastes it into a page.
+- The theme's feature grid, hero container, gallery, file tree, PDF,
+  Jupyter and asciinema shortcodes can carry raw HTML or a script address,
+  so the template replaces each with one that stops the build.
+- The link and image render hooks, and the card's image, drop a
+  `javascript:`, `vbscript:` or `data:` address. The theme prints these
+  addresses with `safeURL`, which skips Go's own check.
+
+The leak check then proves the result on the built site. It reads every
+HTML, XML, SVG and JSON file, including a feed's escaped HTML and the search
+index's text, and treats nothing as inert. It refuses any `<script>` other
+than the theme's files (`SCRIPT_FILES` in `scripts/site.py`, matched
+exactly, with the editor's own files under `/admin/`), any `on…=`
+attribute, any `srcdoc=`, any SVG animation of a link's address, and any
+`javascript:`, `vbscript:` or HTML `data:` address. A second pass reads each
+file as plain text, tag by tag, so that no difference between its parser and
+a browser's can hide anything. It refuses an inline `<script>`, one with a
+repeated attribute or a `src` that is not the theme's, an event attribute,
+a script address (with entities decoded and spaces removed), `<base>`, a
+CDATA section, `srcdoc=`, and a `<style>` inside `<svg>` or `<math>`. The case
+`crm-013-shortcode-payloads` tries each of these through every shortcode
+and through Markdown, and the build must carry none of them.
+
+Validation refuses a page whose `url`, `aliases` or `slug` is not a path on
+the site. Hugo 0.171.1 stops with an internal error on a `url` that is a
+script address, so the build fails before anything is published.
+
+A site that adds a script of its own, such as a small widget in a layout,
+adds a pattern for its file to `SCRIPT_FILES` in the same change, so that
+the reviewer sees it.
 
 ## Where the proof stops
 

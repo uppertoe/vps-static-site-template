@@ -93,9 +93,17 @@ Markdown:
 {{< /callout >}}
 ```
 
+Write each shortcode with `<` and `>`, as above, except steps and
+details, which take `%`, as the theme's documentation shows. Hugo drops
+HTML typed into a page, and `make check` refuses a shortcode written the
+wrong way. A shortcode placed inside a callout, details, steps, tab or fact
+is not shown, so place it before or after instead.
+
 The theme's documentation at https://imfing.github.io/hextra/docs/guide/shortcodes/
-lists them all. The maths, diagram and image-zoom features load scripts
-from a CDN and are not available on this site.
+lists them all. The feature grid, hero container, gallery, file tree, PDF,
+Jupyter and asciinema shortcodes are not available on this site, and nor
+are the maths, diagram and image-zoom features, which load scripts from a
+CDN.
 
 ## Previewing
 

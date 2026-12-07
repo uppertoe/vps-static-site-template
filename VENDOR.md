@@ -22,7 +22,7 @@ checksum recorded in the script.
 
 | Tool | Version | Pinned in |
 |---|---|---|
-| Hugo, extended edition | the version in `.hugo-version` | `.hugo-version` and `scripts/install-tools.sh` |
+| Hugo | the version in `.hugo-version` | `.hugo-version` and `scripts/install-tools.sh` |
 | gitleaks | 8.30.1 | `scripts/install-tools.sh` |
 
 Hugo's version must match the Hugo that the server's orchestrator runs,

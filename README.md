@@ -48,8 +48,7 @@ assistant goes through them with you.
 
 ## Starting a site
 
-You need Git, Hugo (the extended edition, at the version in
-`.hugo-version`), Python 3 with PyYAML (`python3 -m pip install pyyaml`),
+You need Git, Hugo (at the version in `.hugo-version`), Python 3 with PyYAML (`python3 -m pip install pyyaml`),
 `make`, and a GitHub account in the organisation that holds the server's sites.
 
 1. On GitHub, choose **Use this template**, then **Create a new

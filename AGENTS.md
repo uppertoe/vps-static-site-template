@@ -240,9 +240,13 @@ page, use the In short box:
 - Images live beside the page that shows them, as a page bundle
   (`content/<section>/<page>/index.md` with the image in the same folder).
   `docs/CONTENT.md` shows how.
-- Write plain Markdown and the theme's shortcodes. Raw HTML is allowed only
-  for layout, never for scripts or styles: no `<script>`, `<style>`,
-  `style=` or `on*=` attributes.
+- Write plain Markdown and the theme's shortcodes. Raw HTML is off, so Hugo
+  drops any HTML typed into a page. Write steps and details as
+  `{{% steps %}}` and `{{% details %}}`, and every other shortcode as
+  `{{< name >}}`. Never put one shortcode inside a callout, details, steps,
+  tab or fact, and never give a shortcode `attributes=`.
+  `template-docs/the-leak-checks.md` explains why; do not turn raw HTML
+  back on.
 
 ## Secrets and personal information
 
