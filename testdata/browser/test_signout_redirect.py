@@ -154,6 +154,9 @@ with sync_playwright() as p:
     ctx, pg = device(b)
     save(pg, P); pg.wait_for_timeout(GAP)
     mark(ctx, ('vps_signed_out', now()))
+    # The worker counts a copy fetched in the same second as the mark as made
+    # before it (Date header, whole seconds), so B's copy waits a clear gap.
+    pg.wait_for_timeout(GAP)
     pg.goto(BASE + Q); pg.wait_for_timeout(800)   # B's first page: the script acts on the mark
     pg.goto(BASE + '/'); pg.wait_for_timeout(500)
     save(pg, Q); pg.wait_for_timeout(GAP)
@@ -166,6 +169,9 @@ with sync_playwright() as p:
     ctx, pg = device(b, noscript=True)
     save(pg, P); pg.wait_for_timeout(GAP)
     mark(ctx, ('vps_signed_out', now()))
+    # The worker counts a copy fetched in the same second as the mark as made
+    # before it (Date header, whole seconds), so B's copy waits a clear gap.
+    pg.wait_for_timeout(GAP)
     save(pg, Q); pg.wait_for_timeout(GAP)
     mode('redirect', 'true')
     expect_copy("(d2) B's lapsed session, worker alone: B's copy", pg, Q)
