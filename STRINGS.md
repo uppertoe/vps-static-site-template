@@ -15,12 +15,14 @@ proposed), and is built exactly as before.
 |---|---|
 | public | Open to everyone (the same as the staff wording) |
 | protected | Members sign in |
-| signed_in | Members sign in on every device |
+| signed_in | Members sign in each time |
 | emergency | Members, or an access card |
 
-The labels follow the staff labels word for word, with "members" in place of
-"staff" and "device" in place of "computer", and name no organisation, so
-they suit a club and a community group alike. Each sits on one line beside
-the section's name in the section menu, which is 270 px wide at desktop
-width; the longest, "Members sign in on every device", was measured to fit
-on the neutral pack and on Sailcloth.
+The labels follow the staff labels, with "members" in place of "staff", and
+name no organisation, so they suit a club and a community group alike. The
+signed_in label says "each time" where the staff label says "on every
+computer": a member signs in even where the organisation's network would
+open a protected section. Each label sits on one line beside the section's
+name in the section menu, which is 270 px wide at desktop width. Every label
+was measured to fit there at 1440 and 390 px on the neutral pack and on
+Sailcloth.

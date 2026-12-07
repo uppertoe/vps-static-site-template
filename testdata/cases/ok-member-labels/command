@@ -4,6 +4,6 @@
 set -e
 make --no-print-directory check CHECK_DIR="$CHECK_DIR" HUGO="$HUGO" >/dev/null
 grep -rqF '>Members sign in<' "$CHECK_DIR" || { echo "the member label is missing"; exit 1; }
-grep -rqF ">Members sign in on every device<" "$CHECK_DIR" || { echo "the member signed_in label is missing"; exit 1; }
+grep -rqF ">Members sign in each time<" "$CHECK_DIR" || { echo "the member signed_in label is missing"; exit 1; }
 if grep -rqF 'Staff sign in' "$CHECK_DIR"; then echo "a staff label is still shown"; exit 1; fi
 echo PASS
