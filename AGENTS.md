@@ -211,8 +211,8 @@ the answer into `site.yaml`; then run `make access`.
 5. **Who the site is for.** "Is the site for an organisation's staff, or
    for the members of a club or community group?" The access labels beside
    each section follow the answer: staff wording such as "Staff sign in" by
-   default, or member wording such as "Members sign in to read this
-   section." when `readers: members`. Leave `readers` out for staff. The
+   default, or member wording such as "Members sign in" when
+   `readers: members`. Leave `readers` out for staff. The
    setting changes only the labels' wording, never who may read a section.
 
 The layout is the Handbook layout in `layouts/`: the brand header band, the

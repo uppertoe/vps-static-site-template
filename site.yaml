@@ -86,7 +86,7 @@ recently_viewed: true
 # Who the site is for, which sets the wording of the access labels beside
 # each section. Leave it out, or say staff, for an organisation's staff
 # ("Staff sign in"). Say members for a club or community group ("Members
-# sign in to read this section."). AGENTS.md asks which.
+# sign in"). AGENTS.md asks which.
 # readers: staff
 
 # The content editor at /admin, which lets people edit pages in the browser
