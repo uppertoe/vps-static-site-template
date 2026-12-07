@@ -743,6 +743,7 @@ def check_repo(site: dict) -> list[str]:
     p.extend(check_card_files(site))
     p.extend(check_shortcodes())
     p.extend(check_xml_files(ROOT, ["content", "static", "assets"]))
+    p.extend(check_file_types(ROOT))
 
     cms = site.get("cms")
     admin = ROOT / "static" / "admin"
@@ -1412,6 +1413,8 @@ def check_xml_text(data: bytes, rel: str) -> list[str]:
                 refuse(f"{rel} carries a javascript: address in {lk}=. Remove it.")
         if local in XML_ANIMATIONS and values.get("attributename", "").rsplit(":", 1)[-1].lower() == "href":
             refuse(f"{rel} animates a link's address (<{local} attributeName=href>). Remove it.")
+        if local in XML_ANIMATIONS and values.get("attributename", "").rsplit(":", 1)[-1].lower().startswith("on"):
+            refuse(f"{rel} animates an event attribute (<{local} attributeName=on...>). Remove it.")
         if local == "use":
             href = values.get("href", "").strip()
             if href and not href.startswith("#"):
@@ -1429,15 +1432,67 @@ def check_xml_text(data: bytes, rel: str) -> list[str]:
     return p
 
 
+# What an author may add under content/ and static/: Markdown, the site's
+# data and config formats, images, PDFs and fonts. Anything else could be
+# served as a type that a browser runs (Caddy serves .xsd and .rng as XML
+# and .xhtm as XHTML, for example), so the checks refuse it. The content
+# editor's own files under static/admin/ are the template's.
+ALLOWED_SUFFIXES = {
+    ".md", ".yaml", ".yml", ".toml", ".json", ".csv", ".txt", ".webmanifest",
+    ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".ico", ".svg",
+    ".pdf", ".woff", ".woff2",
+}
+# Files the browser reads as HTML, which the script check reads instead.
+HTML_SUFFIXES = {".html", ".htm"}
+
+
+def _looks_like_markup(data: bytes) -> bool:
+    """Whether a file's first non-space bytes, after an optional byte-order
+    mark, are <, so that a browser or a server's type sniffing could read
+    it as XML or HTML whatever its extension."""
+    for bom in (b"\xef\xbb\xbf", b"\xff\xfe", b"\xfe\xff"):
+        if data.startswith(bom):
+            data = data[len(bom):]
+            break
+    if data[:2] in (b"<\x00", b"\x00<"):
+        return True
+    return data.lstrip(b" \t\r\n\f\x00").startswith(b"<")
+
+
 def check_xml_files(root: Path, dirs: list[str] | None = None) -> list[str]:
-    """Every SVG and XML file under root (or under root's dirs)."""
+    """Every SVG and XML file under root (or under root's dirs), and every
+    other file that starts with <, except HTML, which the script check
+    reads, and Markdown, which Hugo renders rather than serves."""
     p: list[str] = []
     bases = [root / d for d in dirs] if dirs else [root]
     for base in bases:
         for f in sorted(base.rglob("*")) if base.is_dir() else []:
-            if f.is_file() and f.suffix.lower() in XML_SUFFIXES:
-                rel = f.relative_to(root).as_posix()
-                p.extend(check_xml_text(f.read_bytes(), rel))
+            if not f.is_file():
+                continue
+            suffix = f.suffix.lower()
+            if suffix in HTML_SUFFIXES or suffix == ".md":
+                continue
+            data = f.read_bytes()
+            if suffix in XML_SUFFIXES or _looks_like_markup(data):
+                p.extend(check_xml_text(data, f.relative_to(root).as_posix()))
+    return p
+
+
+def check_file_types(root: Path) -> list[str]:
+    """Files in content/ and static/ must be of a type on ALLOWED_SUFFIXES."""
+    p: list[str] = []
+    for d in ("content", "static"):
+        base = root / d
+        for f in sorted(base.rglob("*")) if base.is_dir() else []:
+            rel = f.relative_to(root)
+            if not f.is_file() or rel.parts[:2] == ("static", "admin"):
+                continue
+            if f.suffix.lower() not in ALLOWED_SUFFIXES:
+                kind = f"a {f.suffix} file" if f.suffix else "a file with no extension"
+                p.append(
+                    f"{rel.as_posix()} is {kind}, which the site does not publish. Pages are Markdown; "
+                    "images (PNG, JPEG, GIF, WebP, AVIF, ICO, SVG), PDFs, fonts and data files are allowed."
+                )
     return p
 
 
@@ -1458,7 +1513,7 @@ def cmd_leaks(build: Path) -> int:
         return 1
     xml_problems = check_xml_files(build)
     if xml_problems:
-        print("The built site has SVG or XML files that could run script:", file=sys.stderr)
+        print("The built site has SVG, XML or other markup files that could run script:", file=sys.stderr)
         for x in xml_problems:
             print(f"  - {x}", file=sys.stderr)
         return 1

@@ -242,7 +242,8 @@ page, use the In short box:
   `docs/CONTENT.md` shows how.
 - An SVG or XML file that an author adds must be a plain drawing: no
   script, no event attributes, no DOCTYPE and no links to other files.
-  `make check` reads each one.
+  `make check` reads each one. Only Markdown, images, PDFs, fonts and data
+  files may go in `content/` and `static/`.
 - Write plain Markdown and the theme's shortcodes. Raw HTML is off, so Hugo
   drops any HTML typed into a page. Write steps and details as
   `{{% steps %}}` and `{{% details %}}`, and every other shortcode as

@@ -70,16 +70,25 @@ that the server can serve safely.
 - The checks refuse any script in the built site other than the theme's
   own files, and any event attribute or `javascript:` address, as the next
   section describes.
+- The checks accept only these kinds of file in `content/` and `static/`:
+  Markdown, data and config files (YAML, TOML, JSON, CSV, plain text, web
+  manifest), images (PNG, JPEG, GIF, WebP, AVIF, ICO and SVG), PDFs and
+  fonts (WOFF, WOFF2). The server chooses a file's type from its extension,
+  and some extensions, such as `.xsd`, `.rng` and `.xhtm`, are served as XML
+  or XHTML, in which a browser runs script. The content editor's own files
+  in `static/admin/` are the template's.
 - The checks refuse an SVG, XML or XHTML file that could run script. A
   browser opens such a file as a document of the site's own, whatever
   Hugo's raw HTML setting is, and Hugo publishes a file from `static/` or
   beside a page as it stands. The checks read each one with a
   namespace-aware XML parser, in `content/`, `static/` and `assets/` and
-  again in the built site. They refuse a DOCTYPE or entity, a processing
+  again in the built site, together with any other file that starts with
+  `<` (after an optional byte-order mark), whatever its extension; HTML
+  pages are read by the script check instead. They refuse a DOCTYPE or entity, a processing
   instruction such as a style sheet, an element that runs script or shows
   another document (script, foreignObject, iframe, embed, object and the
   like, under any prefix), a `<use>` that loads another file, an animation
-  of a link's address, an event attribute, and a `javascript:` or `data:`
+  of a link's address or of an event attribute, an event attribute, and a `javascript:` or `data:`
   address. The one exception is an embedded raster image on `<image>`
   whose address is `data:image/png`, `data:image/jpeg`, `data:image/gif` or
   `data:image/webp`, which cannot run script; `data:image/svg+xml` is
