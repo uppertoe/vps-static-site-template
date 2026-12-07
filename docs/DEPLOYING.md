@@ -83,7 +83,12 @@ onwards, in the server's `apps/auth/auth.caddy`.
   on a gateway that prefixes its cookies, and such a gateway sets both names
   for a time. The site reads either name, and takes the latest time when it
   finds more than one. The next page the device opens then clears
-  "Recently viewed" and the saved copies of pages that need sign-in.
+  "Recently viewed" and the saved copies of pages that need sign-in. The
+  service worker also reads the cookie before it shows a saved copy of
+  such a page, online or offline, and shows none saved before the sign-out.
+  A browser whose service worker cannot read cookies (one without the
+  Cookie Store API) is shown the sign-in page online instead of a saved
+  copy.
   Until then they are cleared only when the organisation's network or a card
   next opens a page on that device, or when the saved copy is older than
   `offline_days`.
