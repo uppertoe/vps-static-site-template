@@ -22,7 +22,9 @@ title: Example site
 # vps-site-brands holds the neutral pack and a fictional example; an
 # organisation's own pack comes from its own module, such as
 # github.com/your-org/site-brand. Run make access and make brands after a
-# change.
+# change. vps-site-brands also holds four version 2 packs, sailcloth,
+# chartroom, datasheet and harbour-glass, which bring their own faces,
+# corners and material; they are an option, never a default.
 brand:
   name: neutral
   module: github.com/uppertoe/vps-site-brands

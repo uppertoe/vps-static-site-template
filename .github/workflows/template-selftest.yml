@@ -41,3 +41,6 @@ jobs:
       - name: Each case is caught, and each passing variant passes
         run: |
           HUGO="$RUNNER_TEMP/tools/hugo" testdata/run-cases.sh
+      - name: A site on a version 1 pack is built exactly as before
+        run: |
+          HUGO="$RUNNER_TEMP/tools/hugo" testdata/check-v1-output.sh

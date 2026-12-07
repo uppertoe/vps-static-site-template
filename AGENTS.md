@@ -180,6 +180,12 @@ the answer into `site.yaml`; then run `make access`.
    the pack's `name` and the Go `module` that holds it, such as
    `name: acme` and `module: github.com/your-org/site-brand`. Without one,
    keep `name: neutral` and `module: github.com/uppertoe/vps-site-brands`.
+   vps-site-brands also holds four version 2 packs for the Backbar
+   demonstration (`sailcloth`, `chartroom`, `datasheet` and
+   `harbour-glass`); name one only when the author chooses it. A version 2
+   pack brings its faces, its scale and corners, and its material
+   (`assets/css/brand-v2.css`), and the site stays light; a version 1 pack
+   is built exactly as before.
    Then run `make access` and `make brands`, and commit `go.mod`, `go.sum`,
    `hugo.toml` and `_vendor/`. If `make brands` cannot read a private pack
    repository, ask the author to run `gh auth setup-git` and try again.
