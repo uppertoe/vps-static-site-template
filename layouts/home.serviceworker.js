@@ -8,7 +8,9 @@
   network. It is never saved for an Emergency access card, and never when
   the header is missing. A saved copy of such a page is shown when the
   device is offline, or when the server asks the reader to sign in, for
-  offline_days after it was saved. */ -}}
+  offline_days after it was saved, unless the gateway's sign-out mark is
+  later than the copy: then the copies made before the mark are deleted
+  and the copy is not shown. */ -}}
 {{- $d := hugo.Data.site -}}
 {{- $sections := dict -}}
 {{- range $d.sections }}{{ $sections = merge $sections (dict .path (dict "access" .access "offline" .offline)) }}{{ end -}}
@@ -62,7 +64,48 @@ async function forgetGated() {
   }
 }
 
-async function savedCopy(request, gated) {
+// The gateway's sign-out mark: the latest time, in Unix seconds, of every
+// copy under either name that the browser holds for the site's root, where
+// the gateway sets it (a sibling site could plant an older copy beside the
+// gateway's). 0 when there is none, and null when this browser does not let
+// a service worker read cookies.
+async function signedOutAt() {
+  if (!self.cookieStore) return null;
+  try {
+    let latest = 0;
+    for (const name of ['vps_signed_out', '__Secure-vps_signed_out']) {
+      for (const c of await self.cookieStore.getAll(name)) {
+        latest = Math.max(latest, /^\d+$/.test(c.value) ? Number(c.value) : 0);
+      }
+    }
+    return latest;
+  } catch (e) {
+    return null;
+  }
+}
+
+// When a saved copy was fetched, in Unix seconds on the server's clock (its
+// Date header), so that it compares with the mark whatever the device's
+// clock says.
+function fetchedAt(response) {
+  const date = Date.parse(response.headers.get('Date') || '');
+  return Math.floor((date || Number(response.headers.get('X-Saved-At')) || 0) / 1000);
+}
+
+async function forgetGatedBefore(seconds) {
+  const cache = await caches.open(PAGES);
+  for (const req of await cache.keys()) {
+    if (accessOf(new URL(req.url).pathname) === 'public') continue;
+    const hit = await cache.match(req);
+    if (!hit || fetchedAt(hit) <= seconds) await cache.delete(req);
+  }
+}
+
+// A saved copy of the page, or null. A copy of a page that needs sign-in is
+// never shown when someone has signed out on this browser since it was
+// saved. Online, where the copy would stand in for the sign-in page, it is
+// shown only when the mark can be read.
+async function savedCopy(request, gated, online) {
   const cache = await caches.open(PAGES);
   const hit = await cache.match(request, { ignoreSearch: true });
   if (!hit) return null;
@@ -70,6 +113,14 @@ async function savedCopy(request, gated) {
   if (gated && Date.now() - at > SITE.days * DAY) {
     await cache.delete(request, { ignoreSearch: true });
     return null;
+  }
+  if (gated) {
+    const out = await signedOutAt();
+    if (out === null && online) return null;
+    if (out && fetchedAt(hit) <= out) {
+      await forgetGatedBefore(out);
+      return null;
+    }
   }
   return marked(hit, { 'saved-at': at });
 }
@@ -100,13 +151,14 @@ async function page(event) {
   try {
     response = await fetch(request);
   } catch (e) {
-    return (await savedCopy(request, gated)) || notSaved();
+    return (await savedCopy(request, gated, false)) || notSaved();
   }
   // The gate answers a reader who is not signed in with a redirect to the
-  // sign-in page; show the saved copy instead while it is recent enough.
+  // sign-in page; show the saved copy instead while it is recent enough,
+  // and unless someone has signed out since it was saved.
   if (response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400)) {
     if (gated) {
-      const copy = await savedCopy(request, true);
+      const copy = await savedCopy(request, true, true);
       if (copy) return copy;
     }
     return response;
