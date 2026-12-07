@@ -742,6 +742,7 @@ def check_repo(site: dict) -> list[str]:
 
     p.extend(check_card_files(site))
     p.extend(check_shortcodes())
+    p.extend(check_xml_files(ROOT, ["content", "static", "assets"]))
 
     cms = site.get("cms")
     admin = ROOT / "static" / "admin"
@@ -1338,6 +1339,108 @@ def check_scripts(build: Path) -> list[str]:
     return p
 
 
+# --------------------------------------------------------------------------
+# SVG and other XML files
+#
+# A browser opens an SVG, XML or XHTML file as a document in the site's own
+# origin, and runs script in it, whatever raw HTML is set to in Hugo. Editors
+# can put such a file in static/ or beside a page, and Hugo publishes it as
+# it stands. Each one is therefore read with a namespace-aware XML parser,
+# both in the repository (validate) and in the built site (leaks), and
+# refused if it could run script or load another document.
+
+XML_SUFFIXES = {".svg", ".xml", ".xhtml", ".xht", ".svgz"}
+# Elements that run script or show another document, by local name, in any
+# namespace or prefix.
+XML_BANNED_ELEMENTS = {
+    "script", "foreignobject", "iframe", "embed", "object", "frame", "frameset",
+    "handler", "listener", "applet", "base", "meta",
+}
+XML_ANIMATIONS = {"animate", "set", "animatemotion", "animatetransform", "animatecolor"}
+XML_SCRIPT_URL_RE = re.compile(r"^(?:javascript|vbscript|data):", re.I)
+# The one data: address allowed: a raster image on <image>, of exactly these
+# four types, which cannot run script. Never image/svg+xml, which can.
+XML_RASTER_DATA_RE = re.compile(r"^data:image/(?:png|jpeg|gif|webp)[;,]", re.I)
+
+
+def _xml_local(name: str) -> str:
+    """The local part of a name that expat gives as 'namespace local'."""
+    return name.rsplit(" ", 1)[-1].rsplit(":", 1)[-1].lower()
+
+
+def check_xml_text(data: bytes, rel: str) -> list[str]:
+    """Why an SVG or XML file could run script or load another document."""
+    import xml.parsers.expat
+
+    p: list[str] = []
+    if rel.lower().endswith(".svgz"):
+        return [f"{rel} is a compressed SVG, which the checks cannot read. Save it as a plain .svg."]
+
+    def refuse(what: str) -> None:
+        if what not in p:
+            p.append(what)
+
+    parser = xml.parsers.expat.ParserCreate(namespace_separator=" ")
+    # Never fetch or expand anything from outside the file.
+    parser.SetParamEntityParsing(xml.parsers.expat.XML_PARAM_ENTITY_PARSING_NEVER)
+
+    def doctype(*_a) -> None:
+        refuse(f"{rel} declares a DOCTYPE, which can define entities. Remove it.")
+
+    def entity(*_a) -> None:
+        refuse(f"{rel} declares an ENTITY. Remove it.")
+
+    def pi(target: str, _data: str) -> None:
+        if target.lower() != "xml":
+            refuse(f"{rel} carries a processing instruction (<?{target} ?>), which can load a style sheet that runs script. Remove it.")
+
+    def start(name: str, attrs: dict) -> None:
+        local = _xml_local(name)
+        if local in XML_BANNED_ELEMENTS:
+            refuse(f"{rel} contains a <{local}> element, which can run script or show another document. Remove it.")
+        values = {_xml_local(k): v for k, v in attrs.items()}
+        for k, v in attrs.items():
+            lk = _xml_local(k)
+            if lk.startswith("on"):
+                refuse(f"{rel} carries an event attribute ({lk}=). Remove it.")
+            flat = re.sub(r"[\x00-\x20]", "", v)
+            if local == "image" and lk == "href" and XML_RASTER_DATA_RE.match(flat):
+                continue
+            if XML_SCRIPT_URL_RE.match(flat) and (lk in ("href", "src", "action", "formaction", "to", "from", "values", "by") or local in XML_ANIMATIONS):
+                refuse(f"{rel} carries a {flat.split(':', 1)[0].lower()}: address in {lk}=. Remove it.")
+            elif re.search(r"(?i)(?:java|vb)script:", flat):
+                refuse(f"{rel} carries a javascript: address in {lk}=. Remove it.")
+        if local in XML_ANIMATIONS and values.get("attributename", "").rsplit(":", 1)[-1].lower() == "href":
+            refuse(f"{rel} animates a link's address (<{local} attributeName=href>). Remove it.")
+        if local == "use":
+            href = values.get("href", "").strip()
+            if href and not href.startswith("#"):
+                refuse(f"{rel} has a <use> that loads another file ({href[:40]}). Point it at an element in the same file (#id).")
+
+    parser.StartDoctypeDeclHandler = doctype
+    parser.EntityDeclHandler = entity
+    parser.UnparsedEntityDeclHandler = entity
+    parser.ProcessingInstructionHandler = pi
+    parser.StartElementHandler = start
+    try:
+        parser.Parse(data, True)
+    except xml.parsers.expat.ExpatError as e:
+        refuse(f"{rel} is not well-formed XML ({e}), so the checks cannot read it. Save it again from the drawing program.")
+    return p
+
+
+def check_xml_files(root: Path, dirs: list[str] | None = None) -> list[str]:
+    """Every SVG and XML file under root (or under root's dirs)."""
+    p: list[str] = []
+    bases = [root / d for d in dirs] if dirs else [root]
+    for base in bases:
+        for f in sorted(base.rglob("*")) if base.is_dir() else []:
+            if f.is_file() and f.suffix.lower() in XML_SUFFIXES:
+                rel = f.relative_to(root).as_posix()
+                p.extend(check_xml_text(f.read_bytes(), rel))
+    return p
+
+
 def cmd_leaks(build: Path) -> int:
     site = load_site()
     if check_site(site):
@@ -1352,6 +1455,12 @@ def cmd_leaks(build: Path) -> int:
         for x in scripts:
             print(f"  - {x}", file=sys.stderr)
         print("Pages are plain Markdown and the theme's shortcodes, and raw HTML is off. Remove the script from the page or layout that shows it.", file=sys.stderr)
+        return 1
+    xml_problems = check_xml_files(build)
+    if xml_problems:
+        print("The built site has SVG or XML files that could run script:", file=sys.stderr)
+        for x in xml_problems:
+            print(f"  - {x}", file=sys.stderr)
         return 1
     # On a protected site with emergency sections, User-only pages are read
     # too, for images taken from static/images/.

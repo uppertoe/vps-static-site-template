@@ -70,6 +70,20 @@ that the server can serve safely.
 - The checks refuse any script in the built site other than the theme's
   own files, and any event attribute or `javascript:` address, as the next
   section describes.
+- The checks refuse an SVG, XML or XHTML file that could run script. A
+  browser opens such a file as a document of the site's own, whatever
+  Hugo's raw HTML setting is, and Hugo publishes a file from `static/` or
+  beside a page as it stands. The checks read each one with a
+  namespace-aware XML parser, in `content/`, `static/` and `assets/` and
+  again in the built site. They refuse a DOCTYPE or entity, a processing
+  instruction such as a style sheet, an element that runs script or shows
+  another document (script, foreignObject, iframe, embed, object and the
+  like, under any prefix), a `<use>` that loads another file, an animation
+  of a link's address, an event attribute, and a `javascript:` or `data:`
+  address. The one exception is an embedded raster image on `<image>`
+  whose address is `data:image/png`, `data:image/jpeg`, `data:image/gif` or
+  `data:image/webp`, which cannot run script; `data:image/svg+xml` is
+  refused.
 - The checks refuse tags and categories on pages that need sign-in on a
   public site, and on signed_in pages on any site, because a tag's page
   lists every page that carries it.
