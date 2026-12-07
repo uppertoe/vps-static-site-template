@@ -256,6 +256,14 @@ fi
 # The site's README replaces the template's, which describes starting a site.
 mv docs/README.site.md README.md
 perl -pi -e 's/^# Starter site$/# $ENV{TITLE}/' README.md
+if [[ "$cms" == false ]]; then
+  # Without the content editor, the README describes editing with an
+  # assistant only, and says nothing of /admin.
+  perl -0pi -e 's/^- \*\*In the browser:\*\*.*?^- \*\*With an assistant:\*\* open this repository with your assistant, which\n  follows `AGENTS.md`\. Run `make check` before every commit\.\n/Open this repository with your assistant, which follows `AGENTS.md`, and\nrun `make check` before every commit.\n/ms' README.md
+  if grep -q '/admin' README.md; then
+    echo "init.sh: README.md still mentions /admin; remove that part of README.md by hand." >&2
+  fi
+fi
 # The template's approver is replaced by yours, in CODEOWNERS only.
 CODEOWNER="$codeowner" perl -pi -e 's{\@uppertoe\b}{\@$ENV{CODEOWNER}}g' .github/CODEOWNERS
 

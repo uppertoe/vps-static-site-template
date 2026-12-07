@@ -57,7 +57,8 @@ You need Git, Hugo (the extended edition, at the version in
    suits most sites.
 2. Clone the repository and run `scripts/init.sh` from its root. The script
    asks for the site's name, address and owner, removes the content editor
-   if you do not want it, replaces the example pages, and runs the checks.
+   and its part of the README if you do not want it, replaces the example
+   pages, and runs the checks.
 3. Commit the result and push.
 4. Open the repository with your assistant and describe the site. The
    assistant asks who reads each section before it writes anything, and

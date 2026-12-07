@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# init.sh with --cms yes: the site's README still describes /admin.
+set -e
+mkdir -p .no-gh && printf '#!/bin/sh\nexit 1\n' > .no-gh/gh && chmod +x .no-gh/gh
+PATH="$PWD/.no-gh:$PATH" bash scripts/init.sh --slug rota-guide --host rota \
+  --title "Rota guide" --domain example.org --owner example-org --repo rota-guide \
+  --codeowner example-person --access public --cms yes --yes
+rm -rf .no-gh
+test -d static/admin
+grep -q '^# Rota guide$' README.md
+grep -qF 'open `/admin` on the site and sign in' README.md
