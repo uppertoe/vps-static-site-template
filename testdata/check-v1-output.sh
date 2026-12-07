@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# check-v1-output.sh: a site on a version 1 pack is built exactly as before.
+#
+# Version 2 brand packs are an option. A site whose pack is version 1, such
+# as neutral, example or an organisation's own pack, must produce the same
+# HTML and CSS, byte for byte, as the template did before Block learnt to
+# read version 2 (commit 0530bdf). testdata/v1/<pack>.sha256 holds that
+# output's checksums. The fonts under /brands/fonts/ are left out: they are
+# copied from vps-site-brands, whose fonts.css gains faces with each release
+# that no version 1 page downloads.
+#
+#   testdata/check-v1-output.sh              check neutral and example
+#   UPDATE=1 testdata/check-v1-output.sh     rewrite the checksums (only
+#                                            from the commit named above)
+# scripts/init.sh deletes testdata/, because this tests the template.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+here="$(pwd)"
+work="$(mktemp -d "${TMPDIR:-/tmp}/site-v1.XXXXXX")"
+trap 'rm -rf -- "$work"' EXIT
+HUGO="${HUGO:-hugo}"
+
+failed=0
+for pack in neutral example; do
+  copy="$work/$pack"
+  # A clone keeps the git history that Hugo reads for page dates.
+  git clone -q "$here" "$copy"
+  # shellcheck disable=SC2016 # the inner shell expands $1 and $2
+  (cd "$here" && git ls-files -z --modified --others --exclude-standard) \
+    | (cd "$here" && xargs -0 -I{} sh -c 'mkdir -p "$1/$(dirname "$2")" && cp "$2" "$1/$2"' _ "$copy" {}) || true
+  (cd "$here" && git ls-files -z --deleted) | (cd "$copy" && xargs -0 rm -f --) || true
+  (cd "$copy" && perl -0pi -e 's{(\nbrand:\n  name: )\S+}{$1'"$pack"'}' site.yaml \
+    && python3 scripts/site.py access >/dev/null \
+    && "$HUGO" --quiet --environment production --destination "$work/$pack.out" >/dev/null)
+  (cd "$work/$pack.out" && find . -type f \( -name '*.html' -o -name '*.css' \) -not -path './brands/fonts/*' \
+    | LC_ALL=C sort | while IFS= read -r f; do shasum -a 256 "$f"; done) > "$work/$pack.sha256"
+  if [[ -n "${UPDATE:-}" ]]; then
+    cp "$work/$pack.sha256" "testdata/v1/$pack.sha256"
+    echo "wrote testdata/v1/$pack.sha256"
+  elif ! diff -u "testdata/v1/$pack.sha256" "$work/$pack.sha256" > "$work/$pack.diff"; then
+    echo "FAIL the site on the $pack pack is built differently from before version 2 packs:"
+    sed 's/^/    /' "$work/$pack.diff" | head -40
+    failed=1
+  else
+    echo "ok   the site on the $pack pack is built exactly as before"
+  fi
+done
+exit $failed
