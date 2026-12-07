@@ -1694,6 +1694,13 @@ def caddy_block(site: dict) -> str:
         why = "with the content editor's saves checked by the cms-auth broker" if site["cms"] else "with no content editor"
         lines.append(f"# scaffold-lint: public -- {title} is public in full, {why}")
     lines.append(f"{site['host']}.{{$DOMAIN}} {{")
+    # The server's browser headers: nosniff, a sandbox policy on every file
+    # that is not a page, a script or a PDF, unlisted file types as
+    # downloads, and the strict page policy, which this template's pages meet
+    # (no inline script). Both snippets need the orchestrator app from
+    # server-instance-template #164 or later.
+    lines.append("\timport static_site_headers")
+    lines.append("\timport static_page_csp")
     lines.append(f"\timport error_pages {root}")
     lines.append(f"\troot * {root}")
     if not gated:
