@@ -20,13 +20,17 @@ evil: "javascript:alert(1)"
 
 {{< callout >}}[a](javascript:alert(5)) <img src=x onerror=alert(6)>{{< /callout >}}
 
-{{< details title="[b](javascript:alert(7))" >}}<script>alert(8)</script> [c](JaVaScRiPt:alert(9)){{< /details >}}
+{{< card link="/" title="Image" image="javascript:alert(7)" >}}
 
-{{< steps >}}<script>alert(10)</script>
+{{< card link="/" title="Image" image="data:text/html,<script>alert(8)</script>" >}}
 
-### Step
+{{< icon name="clock" attributes="onload=alert(9) x" >}}
 
-[d](javascript:alert(11)){{< /steps >}}
+{{< icon name="clock" attributes="><script>alert(10)</script><svg" >}}
+
+{{% details title="</template><img src=x onerror=alert(11)>" %}}
+Text
+{{% /details %}}
 
 {{< tabs >}}<script>alert(12)</script>
 {{< tab name="<img src=x onerror=alert(13)>" >}}<a href="javascript:alert(14)">e</a>{{< /tab >}}

@@ -4,4 +4,4 @@
   blockquote render hook wraps in the theme's steps markup, so each step's
   heading stays in the page's contents and search. See
   layouts/_partials/hb/markdown-block.html. */ -}}
-{{- partial "hb/markdown-block.html" (dict "head" "> [!HBSTEPS]" "text" .InnerDeindent) -}}
+{{- partial "hb/markdown-block.html" (dict "page" .Page "name" "steps" "head" "> [!HBSTEPS]" "text" .InnerDeindent) -}}

@@ -6,4 +6,4 @@
   layouts/_partials/hb/markdown-block.html. */ -}}
 {{- $title := replaceRE `\s+` " " (.Get "title" | default "") -}}
 {{- $sign := cond (eq (.Get "closed") "true") "-" "+" -}}
-{{- partial "hb/markdown-block.html" (dict "head" (printf "> [!HBDETAILS]%s %s" $sign $title) "text" .InnerDeindent) -}}
+{{- partial "hb/markdown-block.html" (dict "page" .Page "name" "details" "head" (printf "> [!HBDETAILS]%s %s" $sign $title) "text" .InnerDeindent) -}}

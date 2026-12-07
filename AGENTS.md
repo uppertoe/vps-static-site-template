@@ -244,7 +244,7 @@ page, use the In short box:
   drops any HTML typed into a page. Write steps and details as
   `{{% steps %}}` and `{{% details %}}`, and every other shortcode as
   `{{< name >}}`. Never put one shortcode inside a callout, details, steps,
-  tab or fact.
+  tab or fact, and never give a shortcode `attributes=`.
   `template-docs/the-leak-checks.md` explains why; do not turn raw HTML
   back on.
 

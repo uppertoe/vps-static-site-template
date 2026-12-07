@@ -86,41 +86,49 @@ because earlier versions let a shortcode's output carry a `javascript:`
 address past that setting (GHSA-3gh5-7438-xc5j, CRM-013 in the platform's
 regression register).
 
-Four things keep the theme's shortcodes working, and safe, with raw HTML
-off.
+Five things keep the theme's shortcodes working, and safe, with raw HTML
+off. Each holds in the build itself, because the server publishes a push
+without waiting for continuous integration.
 
 - Steps and details are written `{{%/* steps */%}}` and
   `{{%/* details */%}}`, as the theme's documentation shows, and every
   other shortcode is written `{{</* name */>}}`. The template's steps and
   details turn their text into a Markdown blockquote that the blockquote
-  render hook renders as the theme's own markup, so a step's heading stays in
-  the page's contents and search. Written the other way, they would show
-  as plain text, and their text is wrapped in an inert `<template>` element
-  so that it cannot run. The content editor writes each shortcode the right
-  way, and the checks refuse the wrong one.
+  render hook renders as the theme's own markup, so a step's heading stays
+  in the page's contents and search. Written with `<`, Hugo would put their
+  text into the page as raw HTML, so the build stops instead. The content
+  editor writes each shortcode the right way.
 - The template overrides the theme's cards, card and tabs, and has its own
   facts and fact. Each container shows only the cards, tabs or facts inside
   it, because the theme's versions put the text between their tags into the
   page unrendered. A shortcode written inside a callout, details, steps,
   tab or fact is not shown, and the checks refuse it.
+- The theme's icon pastes its `attributes` parameter into the `<svg>` tag
+  unescaped, so the template's icon ignores it, and the checks refuse it.
 - The theme's feature grid, hero container, gallery, file tree, PDF,
   Jupyter and asciinema shortcodes can carry raw HTML or a script address,
-  so the template replaces each with one that stops the build, and the
-  checks name it first.
-- The template overrides the link and image render hooks so that a
-  `javascript:`, `vbscript:` or `data:` address in Markdown is not printed.
-  The theme prints addresses with `safeURL`, which skips Go's own check.
+  so the template replaces each with one that stops the build.
+- The link and image render hooks, and the card's image, drop a
+  `javascript:`, `vbscript:` or `data:` address. The theme prints these
+  addresses with `safeURL`, which skips Go's own check.
 
-The leak check then proves the result on the built site. It refuses any
-`<script>` other than the theme's files (listed in `SCRIPT_FILES` in
-`scripts/site.py`, with the editor's own files under `/admin/`), any `on…=`
-attribute, and any `javascript:`, `vbscript:` or `data:text/html` address,
-outside an inert `<template>` element. The case `crm-013-shortcode-payloads` tries each of these through every
-shortcode and through Markdown, and the build must carry none of them.
+The leak check then proves the result on the built site. It reads every
+HTML, XML, SVG and JSON file, including a feed's escaped HTML and the search
+index's text, and treats nothing as inert. It refuses any `<script>` other
+than the theme's files (`SCRIPT_FILES` in `scripts/site.py`, matched
+exactly, with the editor's own files under `/admin/`), any `on…=`
+attribute, any `srcdoc=`, any SVG animation of a link's address, and any
+`javascript:`, `vbscript:` or HTML `data:` address. The case
+`crm-013-shortcode-payloads` tries each of these through every shortcode
+and through Markdown, and the build must carry none of them.
+
+Validation refuses a page whose `url`, `aliases` or `slug` is not a path on
+the site. Hugo 0.171.1 stops with an internal error on a `url` that is a
+script address, so the build fails before anything is published.
 
 A site that adds a script of its own, such as a small widget in a layout,
-adds its file to `SCRIPT_FILES` in the same change, so that the reviewer
-sees it.
+adds a pattern for its file to `SCRIPT_FILES` in the same change, so that
+the reviewer sees it.
 
 ## Where the proof stops
 
