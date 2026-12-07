@@ -1,9 +1,9 @@
 # Wording for the owner's approval
 
-The template's own visible wording that the owner has not yet approved.
+The template's own visible wording, with the date the owner approved it.
 `scripts/init.sh` removes this file from a new site.
 
-## Access labels for members (proposed, awaiting the owner)
+## Access labels for members (approved by the owner on 2026-12-07)
 
 A site whose `site.yaml` says `readers: members`, such as a club or a
 community group, shows these labels beside each section in place of the
@@ -11,7 +11,7 @@ staff wording. A site that leaves `readers` out keeps the staff wording,
 which the owner approved on 2026-12-04 (apart from signed_in's, which is
 proposed), and is built exactly as before.
 
-| Access | Member wording |
+| Access | Member wording, approved 2026-12-07 |
 |---|---|
 | public | Open to everyone (the same as the staff wording) |
 | protected | Members sign in |
