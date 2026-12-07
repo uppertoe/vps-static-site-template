@@ -32,6 +32,17 @@ evil: "javascript:alert(1)"
 Text
 {{% /details %}}
 
+{{% DETAILS title="Odd spelling" %}}
+<![CDATA[><img src=x onerror=alert(36)>]]>
+<a href="x"onclick="alert(37)">m</a>
+{{% /DETAILS %}}
+
+{{%	Steps	%}}
+### <![CDATA[><img src=x onerror=alert(38)>]]>
+{{% /Steps %}}
+
+<![CDATA[><img src=x onerror=alert(39)>]]> <p title="x"onmouseover="alert(40)">n</p>
+
 {{< tabs >}}<script>alert(12)</script>
 {{< tab name="<img src=x onerror=alert(13)>" >}}<a href="javascript:alert(14)">e</a>{{< /tab >}}
 {{< /tabs >}}

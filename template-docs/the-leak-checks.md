@@ -96,8 +96,12 @@ without waiting for continuous integration.
   details turn their text into a Markdown blockquote that the blockquote
   render hook renders as the theme's own markup, so a step's heading stays
   in the page's contents and search. Written with `<`, Hugo would put their
-  text into the page as raw HTML, so the build stops instead. The content
-  editor writes each shortcode the right way.
+  text into the page as raw HTML. The template reads the content file at
+  the shortcode's own position to tell which notation was used, so the
+  spelling or spacing of the name does not matter. In the `<` notation it
+  escapes every `<` and `&` in the text, so the text cannot carry markup,
+  and it stops the build. The content editor writes each shortcode the right
+  way.
 - The template overrides the theme's cards, card and tabs, and has its own
   facts and fact. Each container shows only the cards, tabs or facts inside
   it, because the theme's versions put the text between their tags into the
@@ -105,6 +109,8 @@ without waiting for continuous integration.
   tab or fact is not shown, and the checks refuse it.
 - The theme's icon pastes its `attributes` parameter into the `<svg>` tag
   unescaped, so the template's icon ignores it, and the checks refuse it.
+  Remote icons (`lucide:…`, `simple:…`) are off, so the build never fetches
+  markup from a CDN and pastes it into a page.
 - The theme's feature grid, hero container, gallery, file tree, PDF,
   Jupyter and asciinema shortcodes can carry raw HTML or a script address,
   so the template replaces each with one that stops the build.
@@ -118,7 +124,12 @@ index's text, and treats nothing as inert. It refuses any `<script>` other
 than the theme's files (`SCRIPT_FILES` in `scripts/site.py`, matched
 exactly, with the editor's own files under `/admin/`), any `on…=`
 attribute, any `srcdoc=`, any SVG animation of a link's address, and any
-`javascript:`, `vbscript:` or HTML `data:` address. The case
+`javascript:`, `vbscript:` or HTML `data:` address. A second pass reads each
+file as plain text, tag by tag, so that no difference between its parser and
+a browser's can hide anything. It refuses an inline `<script>`, one with a
+repeated attribute or a `src` that is not the theme's, an event attribute,
+a script address (with entities decoded and spaces removed), `<base>`, a
+CDATA section, `srcdoc=`, and a `<style>` inside `<svg>` or `<math>`. The case
 `crm-013-shortcode-payloads` tries each of these through every shortcode
 and through Markdown, and the build must carry none of them.
 

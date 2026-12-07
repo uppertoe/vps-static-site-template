@@ -718,10 +718,14 @@ def check_repo(site: dict) -> list[str]:
             (r"(?i)<style\b", "a <style> element"),
             (r"(?i)<iframe\b", "an embedded page (<iframe>)"),
             (r"(?i)<[a-z][^>]*\sstyle\s*=", "a style= attribute"),
-            (r"(?i)<[a-z][^>]*[\s/]on[a-z]+\s*=", "an on...= event attribute"),
+            (r"(?i)<[a-z][^>]*[\s/\"']on[a-z]+\s*=", "an on...= event attribute"),
         ):
             if re.search(pattern, body):
                 p.append(f"{rel} contains {what}; pages are plain Markdown and the theme's shortcodes")
+        # A browser decodes entities and drops spaces and control characters in
+        # an address's scheme, so the address check reads the page that way.
+        if re.search(r"(?i)(?:java|vb)script:", re.sub(r"[\x00-\x20]", "", html.unescape(body))):
+            p.append(f"{rel} contains a javascript: or vbscript: address; pages are plain Markdown and the theme's shortcodes")
         for key in ("url", "aliases", "slug"):
             vals = meta.get(key)
             for v in vals if isinstance(vals, list) else [vals] if vals is not None else []:
@@ -798,16 +802,19 @@ def check_page_shortcodes(rel: Path, body: str) -> list[str]:
     p: list[str] = []
     # Escaped examples, {{</* name */>}}, are text, not shortcodes.
     body = re.sub(r"\{\{</\*.*?\*/>\}\}|\{\{%/\*.*?\*/%\}\}", "", body, flags=re.S)
-    for name in sorted(set(re.findall(r"\{\{%\s*/?\s*([\w/-]+)", body)) - set(PERCENT_SHORTCODES)):
+    # Hugo matches a shortcode's name in any case, and takes any space around it.
+    names_pct = {n.lower() for n in re.findall(r"\{\{%\s*/?\s*([\w/-]+)", body)}
+    names_angle = {n.lower() for n in re.findall(r"\{\{<\s*/?\s*([\w/-]+)", body)}
+    for name in sorted(names_pct - set(PERCENT_SHORTCODES)):
         p.append(f"{rel} writes {{{{% {name} %}}}}, which shows nothing because raw HTML is off. Write {{{{< {name} >}}}} instead.")
-    for name in sorted(set(re.findall(r"\{\{<\s*/?\s*([\w/-]+)", body)) & set(PERCENT_SHORTCODES)):
+    for name in sorted(names_angle & set(PERCENT_SHORTCODES)):
         p.append(f"{rel} writes {{{{< {name} >}}}}, which shows as plain text. Write {{{{% {name} %}}}} instead.")
-    for name in sorted(set(re.findall(r"\{\{[<%]\s*/?\s*([\w/-]+)", body)) & set(RAW_INNER_SHORTCODES)):
+    for name in sorted((names_pct | names_angle) & set(RAW_INNER_SHORTCODES)):
         p.append(f"{rel} uses the {name} shortcode, which is not available because it can carry raw HTML or script. Use cards, callouts or plain Markdown instead.")
-    if re.search(r"\{\{[<%][^}]*\battributes\s*=", body):
+    if re.search(r"(?i)\{\{[<%][^}]*\battributes\s*=", body):
         p.append(f"{rel} gives a shortcode attributes=, which the template ignores because it could add markup. Remove it.")
     for name in MARKDOWN_INNER_SHORTCODES:
-        for m in re.finditer(r"\{\{[<%]\s*" + re.escape(name) + r"\b.*?[>%]\}\}(.*?)\{\{[<%]\s*/\s*" + re.escape(name) + r"\s*[>%]\}\}", body, re.S):
+        for m in re.finditer(r"\{\{[<%]\s*" + re.escape(name) + r"\b.*?[>%]\}\}(.*?)\{\{[<%]\s*/\s*" + re.escape(name) + r"\s*[>%]\}\}", body, re.S | re.I):
             inner = re.search(r"\{\{[<%]\s*([\w/-]+)", m.group(1))
             if inner:
                 p.append(f"{rel} puts the {inner.group(1)} shortcode inside {name}, where it is not shown. Move it outside the {name}.")
@@ -1245,6 +1252,49 @@ def _scan_markup(text: str, rel: str, admin: bool) -> list[str]:
     return p
 
 
+SCRIPT_TAG_RE = re.compile(r"(?is)<script\b((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>")
+ATTR_RE = re.compile(r"""(?is)([^\s"'>/=]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+))?""")
+
+
+def _text_pass(text: str, rel: str, admin: bool) -> list[str]:
+    """The same checks on the file as plain text, so that no difference
+    between this parser and a browser's (CDATA, foreign content, a repeated
+    attribute) can hide a script."""
+    p = []
+    for m in SCRIPT_TAG_RE.finditer(text):
+        attrs = [(n.lower(), (v or "").strip("\"'")) for n, v in ATTR_RE.findall(m.group(1))]
+        names = [n for n, _ in attrs]
+        srcs = [v for n, v in attrs if n == "src"]
+        if len(names) != len(set(names)):
+            p.append(f"{rel} contains a <script> with a repeated attribute")
+        elif len(srcs) != 1:
+            p.append(f"{rel} contains an inline <script>")
+        elif not _script_allowed(html.unescape(srcs[0]), admin):
+            p.append(f"{rel} loads a script that is not one of the theme's: {srcs[0]}")
+    # Every tag, as plain text from < to the next > (read both with and
+    # without regard to quotes); a browser reads an event attribute or an
+    # address only inside one.
+    tags = [m.group(0) for m in re.finditer(r"(?is)<[a-z!/][^<>]*>?", text)]
+    tags += [m.group(0) for m in re.finditer(r"""(?is)<[a-z!/](?:[^<>"']|"[^"]*"|'[^']*')*>?""", text)]
+    for tag in dict.fromkeys(tags):
+        flat = re.sub(r"[\x00-\x20]", "", html.unescape(tag))
+        for pattern, what in (
+            (r"(?i)[\s/\"']on[a-z]+\s*=", "an on...= event attribute"),
+            (r"(?i)^<base\b", "a <base> element"),
+            (r"(?i)^<!\[CDATA\[", "a CDATA section"),
+            (r"(?i)[\s/\"']srcdoc\s*=", "an embedded page (srcdoc=)"),
+        ):
+            if re.search(pattern, tag):
+                p.append(f"{rel} contains {what}")
+        if re.search(r"(?i)(?:java|vb)script:", flat):
+            p.append(f"{rel} contains a javascript: or vbscript: address")
+    for m in re.finditer(r"(?is)<(svg|math)\b.*?(?:</\1\s*>|$)", text):
+        if re.search(r"(?i)<style\b", m.group(0)):
+            p.append(f"{rel} contains a <style> inside <{m.group(1).lower()}>")
+            break
+    return list(dict.fromkeys(p))
+
+
 def _json_strings(value) -> list[str]:
     if isinstance(value, str):
         return [value]
@@ -1281,7 +1331,7 @@ def check_scripts(build: Path) -> list[str]:
                 texts = [raw]
         found: list[str] = []
         for t in texts:
-            for x in _scan_markup(t, rel, admin):
+            for x in _scan_markup(t, rel, admin) + _text_pass(t, rel, admin):
                 if x not in found:
                     found.append(x)
         p.extend(found)
