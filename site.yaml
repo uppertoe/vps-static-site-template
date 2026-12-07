@@ -83,6 +83,12 @@ offline_days: 30
 # organisation's network or a card.
 recently_viewed: true
 
+# Who the site is for, which sets the wording of the access labels beside
+# each section. Leave it out, or say staff, for an organisation's staff
+# ("Staff sign in"). Say members for a club or community group ("Members
+# sign in"). AGENTS.md asks which.
+# readers: staff
+
 # The content editor at /admin, which lets people edit pages in the browser
 # without a GitHub account. Editors need the site's role in the gateway's CMS
 # app; on a site with protected sections, they also need the site's User role.

@@ -159,7 +159,7 @@ def check_site(site: dict) -> list[str]:
     p: list[str] = []
     allowed = {
         "slug", "host", "domain", "title", "repo", "branch", "access", "sections", "card_pages", "cms",
-        "patient_information", "brand", "offline", "offline_days", "recently_viewed",
+        "patient_information", "brand", "offline", "offline_days", "recently_viewed", "readers",
     }
     for key in sorted(set(site) - allowed):
         p.append(f"site.yaml: unknown setting '{key}'")
@@ -199,6 +199,8 @@ def check_site(site: dict) -> list[str]:
     for key in ("offline", "recently_viewed"):
         if not isinstance(site.get(key, True), bool):
             p.append(f"site.yaml: '{key}' must be true or false")
+    if site.get("readers", "staff") not in ("staff", "members"):
+        p.append("site.yaml: 'readers' must be 'staff' or 'members'")
     days = site.get("offline_days", 30)
     if not isinstance(days, int) or isinstance(days, bool) or not 1 <= days <= 90:
         p.append("site.yaml: 'offline_days' must be a whole number of days from 1 to 90")
@@ -615,6 +617,9 @@ def site_data(site: dict) -> str:
         "offline": offline,
         "offline_days": site.get("offline_days", 30),
         "recently_viewed": site.get("recently_viewed", True),
+        # Written only when a site chooses member wording, so that a site
+        # that leaves readers out keeps the same data/site.json as before.
+        **({"readers": "members"} if site.get("readers") == "members" else {}),
         "sections": [
             {
                 "path": s["path"],

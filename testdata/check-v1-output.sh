@@ -9,6 +9,10 @@
 # copied from vps-site-brands, whose fonts.css gains faces with each release
 # that no version 1 page downloads.
 #
+# The same checksums also hold the access labels to their staff wording: a
+# site that leaves readers out of site.yaml, or says readers: staff, must
+# build exactly as before readers: members existed (neutral-staff below).
+#
 #   testdata/check-v1-output.sh              check neutral and example
 #   UPDATE=1 testdata/check-v1-output.sh     rewrite the checksums (only
 #                                            from the commit named above)
@@ -22,28 +26,31 @@ trap 'rm -rf -- "$work"' EXIT
 HUGO="${HUGO:-hugo}"
 
 failed=0
-for pack in neutral example; do
-  copy="$work/$pack"
+for variant in neutral example neutral-staff; do
+  pack="${variant%%-*}"
+  copy="$work/$variant"
   # A clone keeps the git history that Hugo reads for page dates.
   git clone -q "$here" "$copy"
   # shellcheck disable=SC2016 # the inner shell expands $1 and $2
   (cd "$here" && git ls-files -z --modified --others --exclude-standard) \
     | (cd "$here" && xargs -0 -I{} sh -c 'mkdir -p "$1/$(dirname "$2")" && cp "$2" "$1/$2"' _ "$copy" {}) || true
   (cd "$here" && git ls-files -z --deleted) | (cd "$copy" && xargs -0 rm -f --) || true
+  if [[ "$variant" == *-staff ]]; then printf '\nreaders: staff\n' >> "$copy/site.yaml"; fi
   (cd "$copy" && perl -0pi -e 's{(\nbrand:\n  name: )\S+}{$1'"$pack"'}' site.yaml \
     && python3 scripts/site.py access >/dev/null \
-    && "$HUGO" --quiet --environment production --destination "$work/$pack.out" >/dev/null)
-  (cd "$work/$pack.out" && find . -type f \( -name '*.html' -o -name '*.css' \) -not -path './brands/fonts/*' \
-    | LC_ALL=C sort | while IFS= read -r f; do shasum -a 256 "$f"; done) > "$work/$pack.sha256"
+    && "$HUGO" --quiet --environment production --destination "$work/$variant.out" >/dev/null)
+  (cd "$work/$variant.out" && find . -type f \( -name '*.html' -o -name '*.css' \) -not -path './brands/fonts/*' \
+    | LC_ALL=C sort | while IFS= read -r f; do shasum -a 256 "$f"; done) > "$work/$variant.sha256"
   if [[ -n "${UPDATE:-}" ]]; then
+    [[ "$variant" == "$pack" ]] || continue
     cp "$work/$pack.sha256" "testdata/v1/$pack.sha256"
     echo "wrote testdata/v1/$pack.sha256"
-  elif ! diff -u "testdata/v1/$pack.sha256" "$work/$pack.sha256" > "$work/$pack.diff"; then
-    echo "FAIL the site on the $pack pack is built differently from before version 2 packs:"
-    sed 's/^/    /' "$work/$pack.diff" | head -40
+  elif ! diff -u "testdata/v1/$pack.sha256" "$work/$variant.sha256" > "$work/$variant.diff"; then
+    echo "FAIL the site ($variant) is built differently from before:"
+    sed 's/^/    /' "$work/$variant.diff" | head -40
     failed=1
   else
-    echo "ok   the site on the $pack pack is built exactly as before"
+    echo "ok   the site ($variant) is built exactly as before"
   fi
 done
 exit $failed

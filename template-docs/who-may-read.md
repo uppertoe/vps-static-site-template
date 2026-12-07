@@ -35,6 +35,11 @@ signing in.
 | signed_in | A person who has signed in with the site's User role; the organisation's network does not open it, and neither does a card | Staff sign in on every computer |
 | emergency | The site's User role, and anyone holding an Emergency access card for the site | Staff, or an access card |
 
+A site for a club or a community group can set `readers: members` in
+`site.yaml`, and its labels then use member wording, such as "Members sign
+in". The setting changes only the wording, never who
+may read a section.
+
 A protected section opens without sign-in on any device connected to the
 organisation's network. If the guest network reaches the site from the same
 address as the organisation's own computers, that includes visitors' phones
