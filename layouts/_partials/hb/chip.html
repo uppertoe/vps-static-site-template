@@ -11,9 +11,9 @@
 {{- if eq $a "public" -}}
   <span class="hb-chip hb-chip-public">Open to everyone</span>
 {{- else if eq $a "protected" -}}
-  <span class="hb-chip hb-chip-staff">Members, or the club's network</span>
+  <span class="hb-chip hb-chip-staff">Members sign in</span>
 {{- else if eq $a "signed_in" -}}
-  <span class="hb-chip hb-chip-person">Members sign in</span>
+  <span class="hb-chip hb-chip-person">Members sign in on every device</span>
 {{- else if eq $a "emergency" -}}
   <span class="hb-chip hb-chip-emergency">Members, or an access card</span>
 {{- end -}}
