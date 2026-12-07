@@ -60,6 +60,10 @@ access label is a square-cornered label, so that it is never mistaken for a
 button. The focus ring is ink inside the brand's highlight, so that one of
 the two rings stands out on a white page and on the header band alike.
 
+Sites are light only. The layout sets `color-scheme: light`, and a brand
+pack's dark colours are not used. A reworked dark mode will come from the
+design-systems work, and a site will offer it only once it is approved.
+
 ## The brand packs
 
 A brand pack gives a site an organisation's logo, its colours, the colours

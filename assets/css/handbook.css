@@ -272,7 +272,7 @@ h2:hover > .hb-anchor, h3:hover > .hb-anchor, .hb-anchor:focus-visible { opacity
   body.hb { background: #fff; font-size: 12pt; }
   .hb-header, .hb-side, .hb-footer, .hb-actions, .hb-pager, .hb-top, .hb-toast, .hb-progress, .hb-offline, .hb-menu, .hb-backdrop, .hb-toc-phone, .hb-anchor, .hb-skip, .hb-search { display: none !important; }
   .hb-shell { display: block; padding: 0; max-width: none; }
-  .hb-main { max-width: none; padding: 0; border: 0; box-shadow: none; }
+  .hb-main { max-width: none; padding: 0; border: 0; }
   .hb-main .content a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; color: #444; word-break: break-all; }
   .hb-facts, .hextra-callout, .hx\:callout { break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   h2, h3 { break-after: avoid; }
