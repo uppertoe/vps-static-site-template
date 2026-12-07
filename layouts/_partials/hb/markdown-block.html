@@ -1,0 +1,16 @@
+{{- /* The output of the steps and details shortcodes: the shortcode's text
+  as a Markdown blockquote whose first line is .head (such as [!HBSTEPS]),
+  which layouts/_markup/render-blockquote-alert.html renders.
+
+  Hugo renders this as Markdown only when the shortcode is written with %,
+  {{% steps %}}. Written with <, Hugo would put the text into the page as it
+  stands, raw HTML included. The <template> lines make that case inert: as
+  Markdown, each is a line of raw HTML that Hugo drops, but as HTML they
+  wrap the text in a template element, which the browser neither shows nor
+  runs. A closing tag inside the text is broken so that it cannot end the
+  wrapper early. */ -}}
+{{- $lines := slice .head -}}
+{{- range split (strings.TrimRight "\n" (replaceRE `(?i)</template` "&lt;/template" .text)) "\n" -}}
+  {{- $lines = $lines | append (printf "> %s" .) -}}
+{{- end -}}
+{{- printf "\n<template>\n\n%s\n\n</template>\n\n" (delimit $lines "\n") | safeHTML -}}

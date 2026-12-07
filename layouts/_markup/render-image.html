@@ -12,7 +12,9 @@
   GIFs (to preserve animation) are always passed through as-is.
 
   Everything else (lazy loading, click-to-zoom, figure/caption, path handling)
-  is preserved from the theme's original hook.
+  is preserved from the theme's original hook. The address passes
+  through hb/safe-destination first, so that a javascript: or data: address is
+  not printed.
 */ -}}
 
 {{- $alt := .PlainText | safeHTML -}}
@@ -26,7 +28,7 @@
 {{- $maxWidth := site.Params.imageProcessing.maxWidth | default 1600 -}}
 {{- $quality := site.Params.imageProcessing.quality | default 82 -}}
 
-{{- $dest := .Destination -}}
+{{- $dest := partial "hb/safe-destination.html" .Destination -}}
 {{- $url := urls.Parse $dest -}}
 {{- $isLocal := not $url.Scheme -}}
 {{- $isPage := and (eq .Page.Kind "page") (not .Page.BundleType) -}}

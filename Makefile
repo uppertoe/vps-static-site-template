@@ -1,4 +1,4 @@
-# The site's everyday commands. Each needs Hugo (extended edition) at the
+# The site's everyday commands. Each needs Hugo at the
 # version in .hugo-version, and Python 3 with PyYAML for the checks.
 
 HUGO ?= hugo
@@ -41,9 +41,8 @@ brands: access
 hugo-version:
 	@want="$$(tr -d '[:space:]' < .hugo-version)"; \
 	have="$$($(HUGO) version 2>/dev/null | sed -n 's/^hugo v\([0-9.]*\).*/\1/p')"; \
-	hint="Install the extended edition of Hugo $$want from https://github.com/gohugoio/hugo/releases/tag/v$$want (on a Mac, the hugo_extended_$${want}_darwin-universal download; Homebrew installs whichever version is newest), or run make with HUGO=/path/to/hugo."; \
+	hint="Install Hugo $$want from https://github.com/gohugoio/hugo/releases/tag/v$$want (on a Mac, the hugo_$${want}_darwin-universal.pkg download; Homebrew installs whichever version is newest), or run make with HUGO=/path/to/hugo."; \
 	if [ -z "$$have" ]; then echo "Hugo is not installed. $$hint" >&2; exit 1; fi; \
-	if ! $(HUGO) version | grep -q extended; then echo "Hugo $$have is installed without the extended edition, which the theme needs. $$hint" >&2; exit 1; fi; \
 	older="$$(printf '%s\n%s\n' "$$have" "$$want" | awk -F. '{ printf "%05d%05d%05d %s\n", $$1, $$2, $$3, $$0 }' | sort | head -n1 | cut -d' ' -f2)"; \
 	if [ "$$have" != "$$want" ] && [ "$$older" = "$$have" ]; then echo "Hugo $$have is older than $$want, which the server builds with, and an older Hugo fails on the theme with errors that look like template faults, so do not edit the layouts to fix them. $$hint" >&2; exit 1; fi; \
 	if [ "$$have" != "$$want" ]; then echo "Hugo $$have is installed, but the server builds with $$want. The preview may differ from the live site." >&2; fi

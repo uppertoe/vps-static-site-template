@@ -58,8 +58,8 @@ theme = "hextra"
     noClasses = false
   [markup.goldmark]
     [markup.goldmark.renderer]
-      # Raw HTML in Markdown is allowed for the theme's shortcodes.
-      unsafe = true
+      # Raw HTML in Markdown is off, so that page content cannot carry script.
+      unsafe = false
   [markup.tableOfContents]
     startLevel = 2
     endLevel = 3

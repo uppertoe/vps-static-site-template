@@ -67,11 +67,60 @@ that the server can serve safely.
   The theme, the search library, the brand packs and the editor are all
   kept in the repository, with their versions and checksums listed in
   `VENDOR.md`.
+- The checks refuse any script in the built site other than the theme's
+  own files, and any event attribute or `javascript:` address, as the next
+  section describes.
 - The checks refuse tags and categories on pages that need sign-in on a
   public site, and on signed_in pages on any site, because a tag's page
   lists every page that carries it.
 - The checks refuse a site marked as holding patient information, as
   [Who may read each section](who-may-read.md) describes.
+
+## Raw HTML is off
+
+An editor can publish a page through the content editor, so a page must not
+be able to run script in a reader's browser. Hugo's raw HTML is therefore
+off (`markup.goldmark.renderer.unsafe = false` in `hugo.toml`), and Hugo
+drops any HTML typed into Markdown. Hugo 0.171.1 or later is needed,
+because earlier versions let a shortcode's output carry a `javascript:`
+address past that setting (GHSA-3gh5-7438-xc5j, CRM-013 in the platform's
+regression register).
+
+Four things keep the theme's shortcodes working, and safe, with raw HTML
+off.
+
+- Steps and details are written `{{%/* steps */%}}` and
+  `{{%/* details */%}}`, as the theme's documentation shows, and every
+  other shortcode is written `{{</* name */>}}`. The template's steps and
+  details turn their text into a Markdown blockquote that the blockquote
+  render hook renders as the theme's own markup, so a step's heading stays in
+  the page's contents and search. Written the other way, they would show
+  as plain text, and their text is wrapped in an inert `<template>` element
+  so that it cannot run. The content editor writes each shortcode the right
+  way, and the checks refuse the wrong one.
+- The template overrides the theme's cards, card and tabs, and has its own
+  facts and fact. Each container shows only the cards, tabs or facts inside
+  it, because the theme's versions put the text between their tags into the
+  page unrendered. A shortcode written inside a callout, details, steps,
+  tab or fact is not shown, and the checks refuse it.
+- The theme's feature grid, hero container, gallery, file tree, PDF,
+  Jupyter and asciinema shortcodes can carry raw HTML or a script address,
+  so the template replaces each with one that stops the build, and the
+  checks name it first.
+- The template overrides the link and image render hooks so that a
+  `javascript:`, `vbscript:` or `data:` address in Markdown is not printed.
+  The theme prints addresses with `safeURL`, which skips Go's own check.
+
+The leak check then proves the result on the built site. It refuses any
+`<script>` other than the theme's files (listed in `SCRIPT_FILES` in
+`scripts/site.py`, with the editor's own files under `/admin/`), any `on…=`
+attribute, and any `javascript:`, `vbscript:` or `data:text/html` address,
+outside an inert `<template>` element. The case `crm-013-shortcode-payloads` tries each of these through every
+shortcode and through Markdown, and the build must carry none of them.
+
+A site that adds a script of its own, such as a small widget in a layout,
+adds its file to `SCRIPT_FILES` in the same change, so that the reviewer
+sees it.
 
 ## Where the proof stops
 
