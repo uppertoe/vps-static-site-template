@@ -39,7 +39,18 @@ adds for the site, numbered in the order the owner applies it:
 
 A server made from the server template ships the site builder switched off,
 and the snippet says to switch it on with the first site. The site builder's
-routes define the error pages that every site block uses.
+routes define the error pages that every site block uses, and the two sets of
+browser headers that every block from this template imports:
+
+- `static_site_headers` tells the browser not to guess a file's type, puts
+  every file that is not a page, a script or a PDF under a sandbox policy in
+  which nothing can run, and sends a file of an unlisted type as a download;
+- `static_page_csp` lets pages run scripts only from the site itself, never
+  inline, and keeps them out of frames. The content editor's own pages at
+  `/admin/` may also compile code at run time, which the editor needs.
+
+A server whose site builder routes are older than these snippets refuses the
+routes in its Caddy check, so the builder's routes are updated first.
 
 The server owner pastes the snippet into the server repository, reviews the
 change through a pull request, and the server deploys it. The snippet
