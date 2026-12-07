@@ -208,6 +208,13 @@ the answer into `site.yaml`; then run `make access`.
    for a person who signed in, and is cleared when the organisation's network
    or a card opens a page on it.
 
+5. **Who the site is for.** "Is the site for an organisation's staff, or
+   for the members of a club or community group?" The access labels beside
+   each section follow the answer: staff wording such as "Staff sign in" by
+   default, or member wording such as "Members sign in to read this
+   section." when `readers: members`. Leave `readers` out for staff. The
+   setting changes only the labels' wording, never who may read a section.
+
 The layout is the Handbook layout in `layouts/`: the brand header band, the
 section menu beside every page, and on each page "On this page", previous
 and next links, and print, copy-link and edit actions. Do not restyle it
