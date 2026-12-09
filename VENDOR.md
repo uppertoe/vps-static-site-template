@@ -27,7 +27,7 @@ checksum recorded in the script.
 
 Hugo's version must match the Hugo that the server's orchestrator runs,
 which is the first line of `deploy/hugo-manifest.txt` in
-[hugo-orchestrate](https://github.com/uppertoe/hugo-orchestrate). The
+the [site builder](https://github.com/uppertoe/hugo-orchestrate). The
 template's weekly self-test fails when the two differ.
 
 ## Updating a file
