@@ -1,6 +1,6 @@
 # Rules for working on this site
 
-This site is built by the department's server and served beside other
+This site is built by its Backbar server and served beside other
 sites and apps, some of which hold staff and patient information. A few
 rules are not negotiable. CI enforces each of them; this file explains them
 so that your changes pass the first time.

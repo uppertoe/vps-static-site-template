@@ -1,6 +1,11 @@
 # vps-static-site-template
 
-A starting point for a static website on the department's server: Hugo with
+vps-static-site-template is Block, the component of Backbar that gives an author
+the starting point for a static site. Backbar is a platform that lets small organisations run small, secure and inexpensive apps built largely with AI help;
+[How it fits together](https://github.com/uppertoe/vps-base-template/blob/main/design-docs/how-it-fits-together.md) describes the whole platform. A site made from Block
+belongs to the Backbar instance that serves it.
+
+Block is a starting point for a static website on a Backbar server: Hugo with
 the Hextra theme, an optional in-browser content editor, and a declaration
 of who may read each part of the site that the server enforces. The server's
 orchestrator builds the site on every push, and Caddy serves it.
