@@ -176,8 +176,8 @@ def check_site(site: dict) -> list[str]:
     slug, host, domain, title, repo = (text(k) for k in ("slug", "host", "domain", "title", "repo"))
     if slug and not NAME_RE.match(slug):
         p.append("site.yaml: 'slug' must be lower-case letters, digits and hyphens, starting with a letter")
-    if host and not NAME_RE.match(host):
-        p.append("site.yaml: 'host' must be one lower-case label, such as 'regional'")
+    if host and host != "@" and not NAME_RE.match(host):
+        p.append("site.yaml: 'host' must be one lower-case label, such as 'regional', or '@' for the domain itself")
     if domain and not DOMAIN_RE.match(domain):
         p.append("site.yaml: 'domain' must be the server's domain, such as 'example.org'")
     if title and (len(title) > 80 or any(c in title for c in '"\n\\{}')):
@@ -509,8 +509,14 @@ def describe(site: dict) -> str:
     return site["access"]
 
 
+def site_host(site: dict, domain: str | None = None) -> str:
+    if domain is None:
+        domain = site["domain"]
+    return domain if site["host"] == "@" else f"{site['host']}.{domain}"
+
+
 def site_url(site: dict) -> str:
-    return f"https://{site['host']}.{site['domain']}/"
+    return f"https://{site_host(site)}/"
 
 
 # --------------------------------------------------------------------------
@@ -1111,7 +1117,7 @@ def resolve(site: dict, rel: str, url: str | None) -> str | None:
     # Browsers read a backslash as a slash, and decode %xx in a path.
     parts = urllib.parse.urlsplit(html.unescape(url).strip().replace("\\", "/"))
     if parts.scheme or parts.netloc:
-        if parts.scheme not in ("http", "https", "") or parts.netloc.lower() != f"{site['host']}.{site['domain']}":
+        if parts.scheme not in ("http", "https", "") or parts.netloc.lower() != site_host(site):
             return None
     elif not parts.path:
         return None
@@ -1693,7 +1699,7 @@ def caddy_block(site: dict) -> str:
     else:
         why = "with the content editor's saves checked by the cms-auth broker" if site["cms"] else "with no content editor"
         lines.append(f"# scaffold-lint: public -- {title} is public in full, {why}")
-    lines.append(f"{site['host']}.{{$DOMAIN}} {{")
+    lines.append(site_host(site, "{$DOMAIN}") + " {")
     # The server's browser headers: nosniff, a sandbox policy on every file
     # that is not a page, a script or a PDF, unlisted file types as
     # downloads, and the strict page policy, which this template's pages meet
@@ -1827,7 +1833,7 @@ def cmd_snippet() -> int:
     out.append(f"   git add {paths}")
     out.append("   Add docker-compose.yml too when this switches the site builder on, and any other")
     out.append("   settings file the steps above changed; git status lists them.")
-    out.append(f"   Point DNS for {site['host']}.{d} at the server before the deploy.")
+    out.append(f"   Point DNS for {site_host(site)} at the server before the deploy.")
     out.append("")
     if paths_with(site, "signed_in"):
         out.append("   The site has signed_in sections, guarded by role_gate_person. The server's")

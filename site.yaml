@@ -10,7 +10,7 @@
 # The server's name for the site: lower-case letters, digits and hyphens.
 slug: example-site
 
-# The site is served at https://<host>.<domain>/.
+# Set host to "@" to serve the domain itself, or to a label for a subdomain.
 host: example
 domain: example.org
 
