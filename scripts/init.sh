@@ -104,7 +104,7 @@ ask repo "GitHub repository name" "$origin_repo"
 ask owner "GitHub owner (the organisation that holds the server's sites)" "$origin_owner"
 ask slug "The server's name for the site (lower case, digits, hyphens)" "$(lc "$repo")"
 ask title "The site's name as readers see it" ""
-ask host "The address the site is served at, before the domain" "$slug"
+ask host "The label before the domain, or @ for the domain itself" "$slug"
 ask domain "The server's domain, such as example.org" ""
 # CODEOWNERS accepts a person or a team, never an organisation, so a
 # repository under an organisation names the person who approves changes to
@@ -121,7 +121,7 @@ ask cms "Do you want the in-browser content editor at /admin? yes or no" "yes"
 
 fail() { echo "init.sh: $*" >&2; exit 1; }
 [[ "$slug" =~ ^[a-z][a-z0-9-]{0,40}$ ]] || fail "the site's name must be lower-case letters, digits and hyphens, starting with a letter"
-[[ "$host" =~ ^[a-z][a-z0-9-]{0,40}$ ]] || fail "the address must be one lower-case label, such as 'regional'"
+[[ "$host" == @ || "$host" =~ ^[a-z][a-z0-9-]{0,40}$ ]] || fail "the address must be one lower-case label, such as 'regional', or @ for the domain itself"
 [[ "$domain" =~ ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$ ]] || fail "the server's domain is required, and must look like example.org"
 [[ -n "$title" && ${#title} -le 80 && "$title" != *[\"\\{}]* ]] || fail "the title is required: one line of at most 80 characters, without quotes, braces or backslashes"
 [[ "$owner" =~ ^[A-Za-z0-9-]+$ && "$repo" =~ ^[A-Za-z0-9._-]+$ ]] || fail "the GitHub owner and repository are required"
@@ -140,7 +140,9 @@ if [[ $yes -ne 1 ]]; then
   echo "The site will be set up as follows."
   echo "  Name:            $slug"
   echo "  Title:           $title"
-  echo "  Address:         https://$host.$domain/"
+  address="$domain"
+  if [[ "$host" != @ ]]; then address="$host.$domain"; fi
+  echo "  Address:         https://$address/"
   echo "  Repository:      $owner/$repo"
   echo "  Approver:        @$codeowner (CODEOWNERS)"
   echo "  Access:          $access"
@@ -182,8 +184,8 @@ cat > site.yaml <<EOF
 # The server's name for the site: lower-case letters, digits and hyphens.
 slug: $slug
 
-# The site is served at https://<host>.<domain>/.
-host: $host
+# Set host to "@" to serve the domain itself, or to a label for a subdomain.
+host: "$host"
 domain: $domain
 
 # The site's name as readers see it, in the header and the browser tab.
