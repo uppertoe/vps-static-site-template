@@ -8,11 +8,16 @@ so that your changes pass the first time.
 Read `docs/COPY.md` before writing anything a person will read, and
 `docs/CONTENT.md` before adding pages or images.
 
-When a site is set up, go through `docs/DECISIONS.md` with the author before
-writing any page. Take one decision at a time, explain what each choice
-means in the author's terms, wait for the answer, and record it in
-`site.yaml`. Never decide one of them for the author. The questions under
-"Deciding a section's access" below are how you settle each section.
+When setting up a site, use `docs/DECISIONS.md` to record the author's
+choices in `site.yaml`. Carry forward decisions the author has already
+made in the brief. For each open decision, explain the choices in the
+author's terms and wait for their answer before writing pages. The questions
+under "Deciding a section's access" below help settle access for each section.
+
+Before changing a page, pick a task its reader should be able to complete
+and say what you expect to see. For example, a reader using a phone can
+open the menu, find the contact page and read the whole address. Use the
+author's acceptance criteria where they have supplied them.
 
 The [Backbar charter](https://github.com/uppertoe/vps-base-template/blob/main/docs/charter.md) sets out the principles that every change keeps, and says which changes an agent decides alone, which need an independent review and which need the owner's approval.
 
@@ -72,8 +77,9 @@ access, move it into a section with that access.
 ### Deciding a section's access
 
 Before you create a section, or when the author asks what access a section
-should have, ask the author these questions one at a time and wait for each
-answer. Do not answer them yourself from the content.
+should have, use the author's recorded answers for that section. Ask any
+unanswered questions below one at a time and wait for each answer. Do not
+answer them yourself from the content.
 
 1. Who will read this section? For example, the public, colleagues at other
    organisations, the organisation's staff, or a named team.
@@ -291,6 +297,28 @@ is public in full, `/admin` is open; the cms-auth broker refuses anyone
 without the site's role in the CMS app.
 
 ## Before you finish
+
+Open the changed page with `make serve` and try the reader's task. Match the
+check to the change. For a layout change, look at spacing and padding at
+wide and narrow widths. For a control, try it with the keyboard and look
+at its focused and active states. If a step falls short, keep the first
+observation, revise the page and repeat the same step. A copy edit may need
+only a reread of the rendered sentence.
+
+When a build exposes a recurring difficulty, record the version, how to
+repeat it, what happened and what you expected. Keep the first result
+alongside the fix and its rerun in the project's existing work record. Use
+a synthetic or already public example when reporting a shared problem. Keep credentials,
+personal information and protected site content out of public reports.
+
+Keep this site's decisions in its brief or instructions. Its server owner
+handles changes to the site's deployment settings or routes. Direct a
+reusable template or check fix to Block, a shared brand-pack fix to Label,
+and a shared server build or routing fix to Machine. Propose a change to
+guidance for all Backbar projects when the same lesson applies beyond this
+site. Link the upstream change to the original finding. Keep that finding
+open until the site takes the released fix and the same check passes, or
+record the decision to keep the solution local.
 
 Run `make check` and fix whatever it reports. If you changed `site.yaml`,
 tell the author that the server owner needs to apply the change, and that
