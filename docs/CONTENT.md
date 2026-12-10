@@ -108,7 +108,8 @@ CDN.
 ## Previewing
 
 `make serve` shows the site at http://localhost:1313 and rebuilds it as you
-edit. `make check` runs everything CI runs; run it before every commit.
+edit. Run `make check` before every commit to validate the settings, build
+the site and check the output for leaks. CI also scans Git history for secrets.
 
 ## The In short box
 

@@ -20,7 +20,7 @@ build: hugo-version
 access:
 	$(PYTHON) scripts/site.py access
 
-## check: everything CI checks. Run it before every commit.
+## check: validate the settings, build the site and check for leaks before each commit.
 check: hugo-version
 	$(PYTHON) scripts/site.py validate
 	$(HUGO) --quiet --environment production --destination "$(CHECK_DIR)" --cleanDestinationDir
