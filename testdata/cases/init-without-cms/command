@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # init.sh with --cms no: the site's README no longer describes /admin.
 set -e
+test -f capabilities.yaml
+rerun="$(mktemp -d)"
+trap 'rm -rf -- "$rerun"' EXIT
+cp scripts/init.sh "$rerun/init.sh"
 # A gh that answers nothing, so that init.sh asks GitHub no questions.
 mkdir -p .no-gh && printf '#!/bin/sh\nexit 1\n' > .no-gh/gh && chmod +x .no-gh/gh
 PATH="$PWD/.no-gh:$PATH" bash scripts/init.sh --slug rota-guide --host rota \
@@ -8,6 +12,7 @@ PATH="$PWD/.no-gh:$PATH" bash scripts/init.sh --slug rota-guide --host rota \
   --codeowner example-person --access public --cms no --yes
 rm -rf .no-gh
 test ! -e static/admin
+test ! -e capabilities.yaml
 grep -q '^# Rota guide$' README.md
 ! grep -q '/admin' README.md
 ! grep -q 'In the browser' README.md
@@ -16,3 +21,10 @@ grep -qFx 'baseURL = "https://rota.example.org/"' hugo.toml
 snippet=$(python3 scripts/site.py snippet)
 grep -qFx 'rota.{$DOMAIN} {' <<< "$snippet"
 grep -qF 'Point DNS for rota.example.org at the server' <<< "$snippet"
+
+# Simulate finishing an already configured site with its own manifest.
+cp "$rerun/init.sh" scripts/init.sh
+printf '%s\n' 'schema: 1' 'component: Rota guide' > "$rerun/capabilities.yaml"
+cp "$rerun/capabilities.yaml" capabilities.yaml
+bash scripts/init.sh
+cmp "$rerun/capabilities.yaml" capabilities.yaml
