@@ -152,8 +152,8 @@ if [[ $yes -ne 1 ]]; then
 fi
 
 # Files that belong to the template, not to a site.
-git rm -rq --ignore-unmatch testdata .github/workflows/template-selftest.yml STRINGS.md
-rm -rf testdata .github/workflows/template-selftest.yml STRINGS.md
+git rm -rq --ignore-unmatch testdata .github/workflows/template-selftest.yml STRINGS.md capabilities.yaml
+rm -rf testdata .github/workflows/template-selftest.yml STRINGS.md capabilities.yaml
 
 # The example sections, their menu entries and their editor collections.
 git rm -rq content/guidelines content/staff

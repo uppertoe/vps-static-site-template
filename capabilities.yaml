@@ -1,0 +1,31 @@
+schema: 1
+component: Block
+slug: block
+
+capabilities:
+  - id: block.site-bootstrap
+    name: Static handbook starter
+    kind: capability
+    summary: Initialise a Hugo handbook with a site name and address, example content and a choice of whether to include the browser editor.
+    aka: [static site template, start a site, site setup, Decap CMS]
+    code: [scripts/init.sh]
+    tests: [testdata/run-cases.sh]
+    docs: [README.md, template-docs/the-content-editor.md]
+
+  - id: block.section-audiences
+    name: Static site section audiences
+    kind: capability
+    summary: Declare section audiences, generate build settings and server route snippets, and check the generated site for content exposed to wider audiences.
+    aka: [section access, public pages, signed-in sections, emergency sections, leak checks]
+    code: [site.yaml, scripts/site.py]
+    tests: [testdata/run-cases.sh]
+    docs: [template-docs/who-may-read.md, template-docs/the-leak-checks.md, docs/DEPLOYING.md]
+
+  - id: block.handbook-brand
+    name: Branded handbook layout
+    kind: capability
+    summary: Build handbook pages with a section menu and a selected brand pack, with regression checks for version 1 HTML and CSS output.
+    aka: [handbook theme, section menu, site brand, brand packs]
+    code: [layouts, assets/css]
+    tests: [testdata/check-v1-output.sh]
+    docs: [template-docs/the-handbook-design.md]
